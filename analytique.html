@@ -1,0 +1,1930 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Analytique &amp; Rapports</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.15s; }
+    .gm-delay-2 { animation-delay: 0.32s; }
+    .gm-delay-3 { animation-delay: 0.48s; }
+    .gm-delay-4 { animation-delay: 0.64s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. SHARED APP SHELL METADATA & MOCK DATA (Frontend Only — No Backend/API)
+    // =========================================================================
+    const TODAY_ISO = "2026-12-28";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const DATE_FILTER_OPTIONS = [
+      { id: "today", label: "Aujourd'hui" },
+      { id: "week", label: "Cette semaine" },
+      { id: "month", label: "Ce mois" },
+      { id: "sixMonths", label: "Les 6 derniers mois" },
+      { id: "year", label: "Cette année" },
+      { id: "custom", label: "Période personnalisée" }
+    ];
+
+    const REVENUE_PERIOD_OPTIONS = [
+      { id: "7d", label: "7 derniers jours" },
+      { id: "30d", label: "30 derniers jours" },
+      { id: "6m", label: "6 derniers mois" },
+      { id: "year", label: "Cette année" }
+    ];
+
+    // Organized Mock Datasets by Global Period
+    const ANALYTICS_MOCK_DATA = {
+      today: {
+        label: "Aujourd'hui (28 déc. 2026)",
+        overview: {
+          revenue: { value: 4800, change: 14.2 },
+          members: { value: 412, change: 2.5 },
+          activeSubscriptions: { value: 318, change: 4.1 },
+          sessions: { value: 14, change: 7.7 }
+        },
+        newMembersSummary: { today: 6, week: 24, month: 68, year: 412, prevChange: 12.5 },
+        newMembersTrend: [
+          { label: "08h", current: 1, previous: 0 },
+          { label: "10h", current: 2, previous: 1 },
+          { label: "12h", current: 3, previous: 2 },
+          { label: "14h", current: 4, previous: 3 },
+          { label: "16h", current: 5, previous: 4 },
+          { label: "18h", current: 6, previous: 5 }
+        ],
+        subscriptions: {
+          total: 380,
+          active: 318,
+          expired: 44,
+          pending: 18,
+          distribution: [
+            { name: "Mensuel", count: 124, color: "#8B5CF6" },
+            { name: "Trimestriel", count: 108, color: "#3B82F6" },
+            { name: "Semestriel", count: 86, color: "#22C55E" },
+            { name: "Annuel", count: 62, color: "#F59E0B" }
+          ]
+        },
+        sessions: {
+          total: 14,
+          completed: 6,
+          cancelled: 1,
+          upcoming: 7,
+          totalReservations: 184,
+          totalAvailablePlaces: 220,
+          byType: [
+            { type: "Musculation", count: 5, reservations: 74, capacity: 85, color: "#8B5CF6" },
+            { type: "Fitness", count: 4, reservations: 52, capacity: 60, color: "#3B82F6" },
+            { type: "Yoga", count: 3, reservations: 32, capacity: 40, color: "#22C55E" },
+            { type: "Cardio", count: 2, reservations: 26, capacity: 35, color: "#F59E0B" }
+          ]
+        }
+      },
+      week: {
+        label: "Cette semaine",
+        overview: {
+          revenue: { value: 28400, change: 9.8 },
+          members: { value: 412, change: 6.2 },
+          activeSubscriptions: { value: 318, change: 5.3 },
+          sessions: { value: 86, change: 4.9 }
+        },
+        newMembersSummary: { today: 6, week: 24, month: 68, year: 412, prevChange: 15.4 },
+        newMembersTrend: [
+          { label: "Lun", current: 4, previous: 3 },
+          { label: "Mar", current: 3, previous: 4 },
+          { label: "Mer", current: 5, previous: 3 },
+          { label: "Jeu", current: 4, previous: 2 },
+          { label: "Ven", current: 3, previous: 4 },
+          { label: "Sam", current: 3, previous: 3 },
+          { label: "Dim", current: 2, previous: 2 }
+        ],
+        subscriptions: {
+          total: 380,
+          active: 318,
+          expired: 44,
+          pending: 18,
+          distribution: [
+            { name: "Mensuel", count: 124, color: "#8B5CF6" },
+            { name: "Trimestriel", count: 108, color: "#3B82F6" },
+            { name: "Semestriel", count: 86, color: "#22C55E" },
+            { name: "Annuel", count: 62, color: "#F59E0B" }
+          ]
+        },
+        sessions: {
+          total: 86,
+          completed: 58,
+          cancelled: 4,
+          upcoming: 24,
+          totalReservations: 1140,
+          totalAvailablePlaces: 1380,
+          byType: [
+            { type: "Musculation", count: 29, reservations: 410, capacity: 470, color: "#8B5CF6" },
+            { type: "Fitness", count: 24, reservations: 328, capacity: 390, color: "#3B82F6" },
+            { type: "Yoga", count: 18, reservations: 215, capacity: 270, color: "#22C55E" },
+            { type: "Cardio", count: 15, reservations: 187, capacity: 250, color: "#F59E0B" }
+          ]
+        }
+      },
+      month: {
+        label: "Ce mois (Décembre 2026)",
+        overview: {
+          revenue: { value: 114600, change: 11.4 },
+          members: { value: 412, change: 8.9 },
+          activeSubscriptions: { value: 318, change: 6.7 },
+          sessions: { value: 342, change: -2.3 }
+        },
+        newMembersSummary: { today: 6, week: 24, month: 68, year: 412, prevChange: 18.2 },
+        newMembersTrend: [
+          { label: "Sem 1", current: 14, previous: 11 },
+          { label: "Sem 2", current: 19, previous: 15 },
+          { label: "Sem 3", current: 16, previous: 14 },
+          { label: "Sem 4", current: 19, previous: 17 }
+        ],
+        subscriptions: {
+          total: 380,
+          active: 318,
+          expired: 44,
+          pending: 18,
+          distribution: [
+            { name: "Mensuel", count: 124, color: "#8B5CF6" },
+            { name: "Trimestriel", count: 108, color: "#3B82F6" },
+            { name: "Semestriel", count: 86, color: "#22C55E" },
+            { name: "Annuel", count: 62, color: "#F59E0B" }
+          ]
+        },
+        sessions: {
+          total: 342,
+          completed: 294,
+          cancelled: 16,
+          upcoming: 32,
+          totalReservations: 4520,
+          totalAvailablePlaces: 5480,
+          byType: [
+            { type: "Musculation", count: 118, reservations: 1680, capacity: 1950, color: "#8B5CF6" },
+            { type: "Fitness", count: 96, reservations: 1290, capacity: 1560, color: "#3B82F6" },
+            { type: "Yoga", count: 72, reservations: 860, capacity: 1080, color: "#22C55E" },
+            { type: "Cardio", count: 56, reservations: 690, capacity: 890, color: "#F59E0B" }
+          ]
+        }
+      },
+      sixMonths: {
+        label: "Les 6 derniers mois",
+        overview: {
+          revenue: { value: 642800, change: 16.5 },
+          members: { value: 412, change: 19.4 },
+          activeSubscriptions: { value: 318, change: 12.1 },
+          sessions: { value: 1980, change: 8.4 }
+        },
+        newMembersSummary: { today: 6, week: 24, month: 68, year: 412, prevChange: 21.0 },
+        newMembersTrend: [
+          { label: "Juil", current: 38, previous: 29 },
+          { label: "Août", current: 42, previous: 34 },
+          { label: "Sept", current: 56, previous: 45 },
+          { label: "Oct", current: 61, previous: 48 },
+          { label: "Nov", current: 59, previous: 52 },
+          { label: "Déc", current: 68, previous: 54 }
+        ],
+        subscriptions: {
+          total: 380,
+          active: 318,
+          expired: 44,
+          pending: 18,
+          distribution: [
+            { name: "Mensuel", count: 124, color: "#8B5CF6" },
+            { name: "Trimestriel", count: 108, color: "#3B82F6" },
+            { name: "Semestriel", count: 86, color: "#22C55E" },
+            { name: "Annuel", count: 62, color: "#F59E0B" }
+          ]
+        },
+        sessions: {
+          total: 1980,
+          completed: 1845,
+          cancelled: 78,
+          upcoming: 57,
+          totalReservations: 26840,
+          totalAvailablePlaces: 31680,
+          byType: [
+            { type: "Musculation", count: 680, reservations: 9850, capacity: 11200, color: "#8B5CF6" },
+            { type: "Fitness", count: 560, reservations: 7720, capacity: 9100, color: "#3B82F6" },
+            { type: "Yoga", count: 410, reservations: 5180, capacity: 6240, color: "#22C55E" },
+            { type: "Cardio", count: 330, reservations: 4090, capacity: 5140, color: "#F59E0B" }
+          ]
+        }
+      },
+      year: {
+        label: "Cette année (2026)",
+        overview: {
+          revenue: { value: 1184500, change: 22.8 },
+          members: { value: 412, change: 28.4 },
+          activeSubscriptions: { value: 318, change: 15.6 },
+          sessions: { value: 3890, change: 14.2 }
+        },
+        newMembersSummary: { today: 6, week: 24, month: 68, year: 412, prevChange: 28.4 },
+        newMembersTrend: [
+          { label: "Jan", current: 24, previous: 18 },
+          { label: "Fév", current: 28, previous: 22 },
+          { label: "Mar", current: 31, previous: 25 },
+          { label: "Avr", current: 29, previous: 24 },
+          { label: "Mai", current: 35, previous: 28 },
+          { label: "Juin", current: 41, previous: 31 },
+          { label: "Juil", current: 38, previous: 29 },
+          { label: "Août", current: 42, previous: 34 },
+          { label: "Sept", current: 56, previous: 45 },
+          { label: "Oct", current: 61, previous: 48 },
+          { label: "Nov", current: 59, previous: 52 },
+          { label: "Déc", current: 68, previous: 54 }
+        ],
+        subscriptions: {
+          total: 380,
+          active: 318,
+          expired: 44,
+          pending: 18,
+          distribution: [
+            { name: "Mensuel", count: 124, color: "#8B5CF6" },
+            { name: "Trimestriel", count: 108, color: "#3B82F6" },
+            { name: "Semestriel", count: 86, color: "#22C55E" },
+            { name: "Annuel", count: 62, color: "#F59E0B" }
+          ]
+        },
+        sessions: {
+          total: 3890,
+          completed: 3698,
+          cancelled: 135,
+          upcoming: 57,
+          totalReservations: 52480,
+          totalAvailablePlaces: 62240,
+          byType: [
+            { type: "Musculation", count: 1340, reservations: 19240, capacity: 22100, color: "#8B5CF6" },
+            { type: "Fitness", count: 1090, reservations: 15120, capacity: 17850, color: "#3B82F6" },
+            { type: "Yoga", count: 810, reservations: 10180, capacity: 12300, color: "#22C55E" },
+            { type: "Cardio", count: 650, reservations: 7940, capacity: 9990, color: "#F59E0B" }
+          ]
+        }
+      }
+    };
+
+    const REVENUE_CHART_SERIES = {
+      "7d": [
+        { label: "22 déc", revenue: 3400, prev: 2900 },
+        { label: "23 déc", revenue: 4100, prev: 3600 },
+        { label: "24 déc", revenue: 3800, prev: 3500 },
+        { label: "25 déc", revenue: 2900, prev: 2700 },
+        { label: "26 déc", revenue: 4600, prev: 3900 },
+        { label: "27 déc", revenue: 4800, prev: 4100 },
+        { label: "28 déc", revenue: 4800, prev: 4200 }
+      ],
+      "30d": [
+        { label: "Sem 1", revenue: 24800, prev: 21500 },
+        { label: "Sem 2", revenue: 29400, prev: 25800 },
+        { label: "Sem 3", revenue: 28100, prev: 26200 },
+        { label: "Sem 4", revenue: 32300, prev: 28400 }
+      ],
+      "6m": [
+        { label: "Juil", revenue: 94200, prev: 81000 },
+        { label: "Août", revenue: 98500, prev: 84200 },
+        { label: "Sept", revenue: 108400, prev: 92500 },
+        { label: "Oct", revenue: 112600, prev: 96800 },
+        { label: "Nov", revenue: 114500, prev: 101200 },
+        { label: "Déc", revenue: 114600, prev: 102800 }
+      ],
+      "year": [
+        { label: "Jan", revenue: 72400, prev: 61000 },
+        { label: "Fév", revenue: 76800, prev: 64500 },
+        { label: "Mar", revenue: 84200, prev: 71200 },
+        { label: "Avr", revenue: 81900, prev: 73400 },
+        { label: "Mai", revenue: 91500, prev: 78000 },
+        { label: "Juin", revenue: 94900, prev: 82500 },
+        { label: "Juil", revenue: 94200, prev: 81000 },
+        { label: "Août", revenue: 98500, prev: 84200 },
+        { label: "Sept", revenue: 108400, prev: 92500 },
+        { label: "Oct", revenue: 112600, prev: 96800 },
+        { label: "Nov", revenue: 114500, prev: 101200 },
+        { label: "Déc", revenue: 114600, prev: 102800 }
+      ]
+    };
+
+    function formatDH(val) {
+      return `${Number(val || 0).toLocaleString("fr-FR")} DH`;
+    }
+
+    function formatNumber(val) {
+      return Number(val || 0).toLocaleString("fr-FR");
+    }
+
+    // Build custom-range scaled dataset dynamically from year dataset
+    function buildCustomDataset(startDate, endDate) {
+      if (!startDate || !endDate || startDate > endDate) return null;
+      const start = new Date(startDate + "T00:00:00");
+      const end = new Date(endDate + "T00:00:00");
+      const diffDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1);
+      const ratio = Math.min(1, diffDays / 365);
+      const base = ANALYTICS_MOCK_DATA.year;
+
+      return {
+        label: `Du ${startDate} au ${endDate} (${diffDays} j)`,
+        overview: {
+          revenue: { value: Math.round(base.overview.revenue.value * ratio), change: 13.4 },
+          members: { value: base.overview.members.value, change: 9.1 },
+          activeSubscriptions: { value: base.overview.activeSubscriptions.value, change: 6.4 },
+          sessions: { value: Math.max(4, Math.round(base.overview.sessions.value * ratio)), change: 5.8 }
+        },
+        newMembersSummary: {
+          today: 6,
+          week: 24,
+          month: 68,
+          year: Math.max(3, Math.round(412 * ratio)),
+          prevChange: 14.2
+        },
+        newMembersTrend: base.newMembersTrend.slice(-Math.min(12, Math.max(4, Math.ceil(diffDays / 15)))).map((pt) => ({
+          label: pt.label,
+          current: Math.max(1, Math.round(pt.current * Math.max(0.25, ratio * 2.2))),
+          previous: Math.max(1, Math.round(pt.previous * Math.max(0.25, ratio * 2.2)))
+        })),
+        subscriptions: base.subscriptions,
+        sessions: {
+          total: Math.max(4, Math.round(base.sessions.total * ratio)),
+          completed: Math.max(2, Math.round(base.sessions.completed * ratio)),
+          cancelled: Math.max(0, Math.round(base.sessions.cancelled * ratio)),
+          upcoming: Math.max(1, Math.round(base.sessions.upcoming * Math.max(0.2, ratio))),
+          totalReservations: Math.max(24, Math.round(base.sessions.totalReservations * ratio)),
+          totalAvailablePlaces: Math.max(30, Math.round(base.sessions.totalAvailablePlaces * ratio)),
+          byType: base.sessions.byType.map((t) => ({
+            ...t,
+            count: Math.max(1, Math.round(t.count * ratio)),
+            reservations: Math.max(6, Math.round(t.reservations * ratio)),
+            capacity: Math.max(10, Math.round(t.capacity * ratio))
+          }))
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Identical to Modules 1–6)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep flex items-center justify-center text-on-primary-deep">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-headline text-title-lg text-on-surface block leading-none">GymManager</span>
+                    <span className="font-label text-label-sm text-on-surface-muted">Admin SaaS</span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  className="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                  aria-label="Fermer le menu"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      className={`w-full flex items-center gap-gutter-sm px-3 py-2.5 rounded-md font-label text-label-lg transition-colors text-left ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm px-2 py-2 rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-label text-label-md text-on-surface truncate">{SHARED_SHELL.admin.name}</p>
+                  <p className="font-body text-body-sm text-on-surface-muted truncate">{SHARED_SHELL.admin.role}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-3 py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container/50 font-label text-label-md transition-colors"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span>Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, search, onSearchChange }) {
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 backdrop-blur border-b border-outline px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              className="lg:hidden p-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover"
+              aria-label="Ouvrir le menu"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-label-sm font-label text-on-surface-muted">
+                <span>Home</span>
+                <span>/</span>
+                <span className="text-on-surface">Analytique</span>
+              </div>
+              <h1 className="font-headline text-title-lg text-on-surface truncate">Analytique & Rapports</h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Filtrer un indicateur..."
+                className="w-full pl-9 pr-3 py-1.5 rounded-md bg-surface-card border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-card border border-outline text-label-md text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-surface-muted" />
+              <span className="tabular-nums">Lundi 28 déc. 2026</span>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative p-2 rounded-md bg-surface-card border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-outline">
+              <div className="w-8 h-8 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-sm font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden xl:block">
+                <p className="font-label text-label-md text-on-surface leading-tight">{SHARED_SHELL.admin.name}</p>
+                <p className="font-label text-label-sm text-on-surface-muted leading-tight">Admin</p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. DATE RANGE FILTER COMPONENT
+    // =========================================================================
+    function DateRangeFilter({
+      period,
+      onPeriodChange,
+      customStart,
+      onCustomStartChange,
+      customEnd,
+      onCustomEndChange,
+      onReset,
+      activeLabel,
+      isLoading
+    }) {
+      return (
+        <section
+          aria-label="Filtres de période globale"
+          className="rounded-lg bg-surface-card border border-outline p-gutter-md lg:p-gutter-lg space-y-gutter-md gm-reveal gm-delay-1"
+        >
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="w-9 h-9 rounded-md bg-primary-container/50 border border-primary/30 text-on-primary-container flex items-center justify-center shrink-0">
+                <Icon name="SlidersHorizontal" className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="font-label text-label-md text-on-surface">Période d'analyse globale</p>
+                <p className="font-body text-body-sm text-on-surface-muted">
+                  Données affichées : <span className="text-on-primary-container font-medium">{activeLabel}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {DATE_FILTER_OPTIONS.map((opt) => {
+                const active = period === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onPeriodChange(opt.id)}
+                    className={`px-3 py-1.5 rounded-md font-label text-label-md transition-colors border ${
+                      active
+                        ? "bg-primary-deep text-on-primary-deep border-primary font-semibold"
+                        : "bg-surface-secondary text-on-surface-muted border-outline hover:text-on-surface hover:bg-surface-hover"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors"
+              >
+                <Icon name="RotateCcw" className="w-3.5 h-3.5" />
+                <span>Réinitialiser</span>
+              </button>
+            </div>
+          </div>
+
+          {period === "custom" && (
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline">
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <span className="font-label text-label-sm text-on-surface-muted">Du</span>
+                <input
+                  type="date"
+                  value={customStart}
+                  onChange={(e) => onCustomStartChange(e.target.value)}
+                  className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                />
+                <span className="font-label text-label-sm text-on-surface-muted">au</span>
+                <input
+                  type="date"
+                  value={customEnd}
+                  onChange={(e) => onCustomEndChange(e.target.value)}
+                  className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                />
+              </div>
+              {isLoading && (
+                <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-on-primary-container">
+                  <Icon name="Loader2" className="w-3.5 h-3.5 animate-spin" />
+                  <span>Recalcul des statistiques...</span>
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 5. ANALYTICS OVERVIEW COMPONENT (4 KPI Cards)
+    // =========================================================================
+    function AnalyticsOverview({ overview, isLoading }) {
+      const cards = [
+        {
+          id: "revenue",
+          label: "Revenus totaux",
+          value: formatDH(overview.revenue.value),
+          change: overview.revenue.change,
+          icon: "Wallet",
+          iconBox: "bg-success-container text-on-success-container border-success/30"
+        },
+        {
+          id: "members",
+          label: "Total des membres",
+          value: formatNumber(overview.members.value),
+          change: overview.members.change,
+          icon: "Users",
+          iconBox: "bg-primary-container text-on-primary-container border-primary/30"
+        },
+        {
+          id: "subscriptions",
+          label: "Abonnements actifs",
+          value: formatNumber(overview.activeSubscriptions.value),
+          change: overview.activeSubscriptions.change,
+          icon: "CreditCard",
+          iconBox: "bg-info-container text-on-info-container border-info/30"
+        },
+        {
+          id: "sessions",
+          label: "Total des séances",
+          value: formatNumber(overview.sessions.value),
+          change: overview.sessions.change,
+          icon: "CalendarCheck2",
+          iconBox: "bg-warning-container text-on-warning-container border-warning/30"
+        }
+      ];
+
+      return (
+        <section aria-label="Vue d'ensemble analytique" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md gm-reveal gm-delay-1">
+          {cards.map((c) => {
+            const isPositive = c.change >= 0;
+            return (
+              <div
+                key={c.id}
+                className={`rounded-lg bg-surface-card border border-outline p-gutter-lg hover:border-outline-strong transition-all ${
+                  isLoading ? "opacity-60" : "opacity-100"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-gutter-md">
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-label text-label-md text-on-surface-muted">{c.label}</p>
+                    <p className="font-headline text-display-sm text-on-surface tabular-nums truncate">{c.value}</p>
+                  </div>
+                  <div className={`w-11 h-11 rounded-md border flex items-center justify-center shrink-0 ${c.iconBox}`}>
+                    <Icon name={c.icon} className="w-5 h-5" />
+                  </div>
+                </div>
+
+                <div className="mt-gutter-md pt-gutter-sm border-t border-outline flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-label text-label-sm tabular-nums ${
+                      isPositive
+                        ? "bg-success-container text-on-success-container"
+                        : "bg-danger-container text-on-danger-container"
+                    }`}
+                  >
+                    <Icon name={isPositive ? "TrendingUp" : "TrendingDown"} className="w-3 h-3" />
+                    <span>{isPositive ? "+" : ""}{c.change.toFixed(1)}%</span>
+                  </span>
+                  <span className="font-label text-label-sm text-on-surface-muted">vs période préc.</span>
+                </div>
+              </div>
+            );
+          })}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 6. REVENUE CHART COMPONENT (Interactive Bar / Line Chart in DH)
+    // =========================================================================
+    function RevenueChart({ periodFilter, onPeriodFilterChange }) {
+      const [chartMode, setChartMode] = useState("bar");
+      const [hoveredIdx, setHoveredIdx] = useState(null);
+
+      const data = REVENUE_CHART_SERIES[periodFilter] || REVENUE_CHART_SERIES.year;
+      const totalPeriodRevenue = data.reduce((acc, d) => acc + d.revenue, 0);
+      const maxVal = Math.max(...data.map((d) => Math.max(d.revenue, d.prev)), 1);
+      const yMax = Math.ceil(maxVal / 10000) * 10000 || 10000;
+
+      const svgW = 720;
+      const svgH = 260;
+      const padL = 56;
+      const padR = 20;
+      const padT = 20;
+      const padB = 34;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(yMax * t));
+
+      const linePoints = data
+        .map((d, i) => {
+          const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+          const y = padT + plotH - (d.revenue / yMax) * plotH;
+          return `${x},${y}`;
+        })
+        .join(" ");
+
+      const areaPoints = `${padL},${padT + plotH} ${linePoints} ${padL + plotW},${padT + plotH}`;
+
+      const hoveredItem = hoveredIdx !== null ? data[hoveredIdx] : null;
+      const hoveredGrowth = hoveredItem
+        ? (((hoveredItem.revenue - hoveredItem.prev) / hoveredItem.prev) * 100).toFixed(1)
+        : null;
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 className="font-headline text-title-lg text-on-surface">Revenus par période (DH)</h2>
+              <p className="font-body text-body-sm text-on-surface-muted">
+                Encaissements cumulés : <span className="text-on-surface font-semibold tabular-nums">{formatDH(totalPeriodRevenue)}</span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-md bg-surface-secondary border border-outline p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setChartMode("bar")}
+                  className={`px-2.5 py-1 rounded text-label-sm font-label transition-colors ${
+                    chartMode === "bar" ? "bg-primary-deep text-on-primary-deep" : "text-on-surface-muted hover:text-on-surface"
+                  }`}
+                >
+                  Barres
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartMode("line")}
+                  className={`px-2.5 py-1 rounded text-label-sm font-label transition-colors ${
+                    chartMode === "line" ? "bg-primary-deep text-on-primary-deep" : "text-on-surface-muted hover:text-on-surface"
+                  }`}
+                >
+                  Courbe
+                </button>
+              </div>
+
+              <select
+                aria-label="Filtre de période des revenus"
+                value={periodFilter}
+                onChange={(e) => {
+                  setHoveredIdx(null);
+                  onPeriodFilterChange(e.target.value);
+                }}
+                className="px-3 py-1.5 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface focus:outline-none focus:border-primary"
+              >
+                {REVENUE_PERIOD_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="relative w-full">
+            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-64 overflow-visible" role="img" aria-label="Graphique des revenus en DH">
+              <defs>
+                <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {yTicks.map((tick, i) => {
+                const y = padT + plotH - (tick / yMax) * plotH;
+                return (
+                  <g key={i}>
+                    <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#1F2937" strokeDasharray="3 3" />
+                    <text x={padL - 8} y={y + 4} textAnchor="end" fill="#94A3B8" fontSize="11" className="tabular-nums">
+                      {tick >= 1000 ? `${Math.round(tick / 1000)}k` : tick}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {chartMode === "bar" ? (
+                data.map((d, i) => {
+                  const slotW = plotW / data.length;
+                  const barW = Math.min(34, slotW * 0.56);
+                  const x = padL + i * slotW + (slotW - barW) / 2;
+                  const barH = (d.revenue / yMax) * plotH;
+                  const y = padT + plotH - barH;
+                  const isHov = hoveredIdx === i;
+                  return (
+                    <g
+                      key={d.label}
+                      onMouseEnter={() => setHoveredIdx(i)}
+                      onMouseLeave={() => setHoveredIdx(null)}
+                      className="cursor-pointer"
+                    >
+                      <rect
+                        x={x}
+                        y={y}
+                        width={barW}
+                        height={Math.max(4, barH)}
+                        rx="6"
+                        fill={isHov ? "#A78BFA" : "#8B5CF6"}
+                        opacity={hoveredIdx !== null && !isHov ? 0.45 : 1}
+                        style={{ transition: "fill 0.2s ease, opacity 0.2s ease" }}
+                      />
+                      <text
+                        x={x + barW / 2}
+                        y={svgH - 10}
+                        textAnchor="middle"
+                        fill={isHov ? "#F8FAFC" : "#94A3B8"}
+                        fontSize="11"
+                      >
+                        {d.label}
+                      </text>
+                    </g>
+                  );
+                })
+              ) : (
+                <>
+                  <polygon points={areaPoints} fill="url(#revAreaGrad)" />
+                  <polyline
+                    fill="none"
+                    stroke="#8B5CF6"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    points={linePoints}
+                  />
+                  {data.map((d, i) => {
+                    const x = padL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+                    const y = padT + plotH - (d.revenue / yMax) * plotH;
+                    const isHov = hoveredIdx === i;
+                    return (
+                      <g
+                        key={d.label}
+                        onMouseEnter={() => setHoveredIdx(i)}
+                        onMouseLeave={() => setHoveredIdx(null)}
+                        className="cursor-pointer"
+                      >
+                        <circle cx={x} cy={y} r={isHov ? 6 : 4} fill="#F8FAFC" stroke="#8B5CF6" strokeWidth="2.5" />
+                        <text
+                          x={x}
+                          y={svgH - 10}
+                          textAnchor="middle"
+                          fill={isHov ? "#F8FAFC" : "#94A3B8"}
+                          fontSize="11"
+                        >
+                          {d.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </>
+              )}
+            </svg>
+
+            {hoveredItem && (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-md bg-surface-secondary border border-outline-strong text-label-sm">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                  <span className="font-semibold text-on-surface">{hoveredItem.label}</span>
+                  <span className="text-on-surface-muted">•</span>
+                  <span className="text-on-surface tabular-nums font-semibold">{formatDH(hoveredItem.revenue)}</span>
+                </div>
+                <span className="text-on-success-container tabular-nums">
+                  +{hoveredGrowth}% vs période précédente ({formatDH(hoveredItem.prev)})
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 7. NEW MEMBERS CHART COMPONENT
+    // =========================================================================
+    function NewMembersChart({ summary, trend }) {
+      const [hoveredIdx, setHoveredIdx] = useState(null);
+      const maxVal = Math.max(...trend.map((t) => Math.max(t.current, t.previous)), 5);
+      const yMax = Math.ceil(maxVal * 1.15);
+
+      const svgW = 540;
+      const svgH = 210;
+      const padL = 38;
+      const padR = 16;
+      const padT = 16;
+      const padB = 30;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      const currentPts = trend
+        .map((d, i) => {
+          const x = padL + (trend.length === 1 ? plotW / 2 : (i / (trend.length - 1)) * plotW);
+          const y = padT + plotH - (d.current / yMax) * plotH;
+          return `${x},${y}`;
+        })
+        .join(" ");
+
+      const prevPts = trend
+        .map((d, i) => {
+          const x = padL + (trend.length === 1 ? plotW / 2 : (i / (trend.length - 1)) * plotW);
+          const y = padT + plotH - (d.previous / yMax) * plotH;
+          return `${x},${y}`;
+        })
+        .join(" ");
+
+      const hovered = hoveredIdx !== null ? trend[hoveredIdx] : null;
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="font-headline text-title-lg text-on-surface">Nouveaux membres</h2>
+              <p className="font-body text-body-sm text-on-surface-muted">Évolution des inscriptions vs période précédente</p>
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">
+              <Icon name="TrendingUp" className="w-3.5 h-3.5" />
+              <span>+{summary.prevChange}%</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+            {[
+              { label: "Aujourd'hui", value: summary.today },
+              { label: "Cette semaine", value: summary.week },
+              { label: "Ce mois", value: summary.month },
+              { label: "Cette année", value: summary.year }
+            ].map((item) => (
+              <div key={item.label} className="rounded-md bg-surface-secondary border border-outline p-3">
+                <p className="font-label text-label-sm text-on-surface-muted">{item.label}</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums mt-0.5">+{item.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-52 overflow-visible" role="img" aria-label="Évolution des inscriptions">
+              {[0, 0.5, 1].map((t, i) => {
+                const val = Math.round(yMax * t);
+                const y = padT + plotH - t * plotH;
+                return (
+                  <g key={i}>
+                    <line x1={padL} y1={y} x2={svgW - padR} y2={y} stroke="#1F2937" strokeDasharray="3 3" />
+                    <text x={padL - 8} y={y + 4} textAnchor="end" fill="#94A3B8" fontSize="11" className="tabular-nums">{val}</text>
+                  </g>
+                );
+              })}
+
+              <polyline fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="5 4" points={prevPts} />
+              <polyline fill="none" stroke="#22C55E" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" points={currentPts} />
+
+              {trend.map((d, i) => {
+                const x = padL + (trend.length === 1 ? plotW / 2 : (i / (trend.length - 1)) * plotW);
+                const y = padT + plotH - (d.current / yMax) * plotH;
+                const isHov = hoveredIdx === i;
+                return (
+                  <g
+                    key={d.label}
+                    onMouseEnter={() => setHoveredIdx(i)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    className="cursor-pointer"
+                  >
+                    <circle cx={x} cy={y} r={isHov ? 5.5 : 3.5} fill="#F8FAFC" stroke="#22C55E" strokeWidth="2.2" />
+                    <text x={x} y={svgH - 8} textAnchor="middle" fill={isHov ? "#F8FAFC" : "#94A3B8"} fontSize="11">{d.label}</text>
+                  </g>
+                );
+              })}
+            </svg>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2 text-label-sm font-label">
+              <div className="flex items-center gap-4">
+                <span className="inline-flex items-center gap-1.5 text-on-surface">
+                  <span className="w-3 h-0.5 bg-success inline-block" /> Période actuelle
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-on-surface-muted">
+                  <span className="w-3 h-0.5 border-t-2 border-dashed border-on-surface-muted inline-block" /> Période précédente
+                </span>
+              </div>
+              {hovered && (
+                <span className="text-on-surface tabular-nums">
+                  {hovered.label} : <strong className="text-on-success-container">{hovered.current}</strong> inscrits (vs {hovered.previous})
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 8. SUBSCRIPTION STATISTICS (Active Rate Circular Progress)
+    // =========================================================================
+    function SubscriptionStatistics({ subscriptions }) {
+      const rate = subscriptions.total > 0
+        ? (subscriptions.active / subscriptions.total) * 100
+        : 0;
+      const radius = 56;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = circumference - (rate / 100) * circumference;
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-3">
+          <div>
+            <h2 className="font-headline text-title-lg text-on-surface">Taux d'abonnements actifs</h2>
+            <p className="font-body text-body-sm text-on-surface-muted">Ratio calculé dynamiquement sur le parc total</p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-gutter-lg">
+            <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
+              <svg className="w-36 h-36 -rotate-90" viewBox="0 0 140 140" role="img" aria-label={`Taux actif ${rate.toFixed(1)}%`}>
+                <circle cx="70" cy="70" r={radius} fill="none" stroke="#1F2937" strokeWidth="12" />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r={radius}
+                  fill="none"
+                  stroke="#8B5CF6"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                  style={{ transition: "stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1)" }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="font-headline text-headline-sm text-on-surface tabular-nums">{rate.toFixed(1)}%</span>
+                <span className="font-label text-label-sm text-on-surface-muted">Actifs</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-gutter-sm flex-1 w-full">
+              <div className="rounded-md bg-surface-secondary border border-outline p-3">
+                <p className="font-label text-label-sm text-on-surface-muted">Total</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums">{subscriptions.total}</p>
+              </div>
+              <div className="rounded-md bg-success-container/40 border border-success/30 p-3">
+                <p className="font-label text-label-sm text-on-success-container">Actifs</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums">{subscriptions.active}</p>
+              </div>
+              <div className="rounded-md bg-danger-container/40 border border-danger/30 p-3">
+                <p className="font-label text-label-sm text-on-danger-container">Expirés</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums">{subscriptions.expired}</p>
+              </div>
+              <div className="rounded-md bg-warning-container/40 border border-warning/30 p-3">
+                <p className="font-label text-label-sm text-on-warning-container">En attente</p>
+                <p className="font-headline text-title-lg text-on-surface tabular-nums">{subscriptions.pending}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 9. SUBSCRIPTION DISTRIBUTION DONUT CHART
+    // =========================================================================
+    function SubscriptionDistributionChart({ subscriptions }) {
+      const [hoveredIdx, setHoveredIdx] = useState(null);
+      const total = subscriptions.distribution.reduce((acc, d) => acc + d.count, 0) || 1;
+      const radius = 56;
+      const circumference = 2 * Math.PI * radius;
+
+      let cumulativePercent = 0;
+      const segments = subscriptions.distribution.map((d) => {
+        const pct = (d.count / total) * 100;
+        const dash = (pct / 100) * circumference;
+        const offset = -((cumulativePercent / 100) * circumference);
+        cumulativePercent += pct;
+        return { ...d, pct, dash, offset };
+      });
+
+      const activeSeg = hoveredIdx !== null ? segments[hoveredIdx] : null;
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-3">
+          <div>
+            <h2 className="font-headline text-title-lg text-on-surface">Répartition des abonnements</h2>
+            <p className="font-body text-body-sm text-on-surface-muted">Ventilation par formule (Mensuel à Annuel)</p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-gutter-lg">
+            <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
+              <svg className="w-36 h-36 -rotate-90" viewBox="0 0 140 140" role="img" aria-label="Donut de répartition des abonnements">
+                <circle cx="70" cy="70" r={radius} fill="none" stroke="#1F2937" strokeWidth="16" />
+                {segments.map((seg, i) => (
+                  <circle
+                    key={seg.name}
+                    cx="70"
+                    cy="70"
+                    r={radius}
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth={hoveredIdx === i ? "20" : "16"}
+                    strokeDasharray={`${seg.dash} ${circumference}`}
+                    strokeDashoffset={seg.offset}
+                    opacity={hoveredIdx !== null && hoveredIdx !== i ? 0.45 : 1}
+                    onMouseEnter={() => setHoveredIdx(i)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    className="cursor-pointer"
+                    style={{ transition: "stroke-width 0.2s ease, opacity 0.2s ease" }}
+                  />
+                ))}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span className="font-headline text-title-lg text-on-surface tabular-nums">
+                  {activeSeg ? activeSeg.count : total}
+                </span>
+                <span className="font-label text-label-sm text-on-surface-muted">
+                  {activeSeg ? activeSeg.name : "Total"}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2 flex-1 w-full">
+              {segments.map((seg, i) => (
+                <div
+                  key={seg.name}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onMouseLeave={() => setHoveredIdx(null)}
+                  className={`flex items-center justify-between px-3 py-2 rounded-md border transition-colors cursor-pointer ${
+                    hoveredIdx === i
+                      ? "bg-surface-hover border-outline-strong"
+                      : "bg-surface-secondary border-outline"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: seg.color }} />
+                    <span className="font-label text-label-md text-on-surface">{seg.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3 tabular-nums">
+                    <span className="font-label text-label-md text-on-surface font-semibold">{seg.count}</span>
+                    <span className="font-label text-label-sm text-on-surface-muted w-12 text-right">{seg.pct.toFixed(1)}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 10. SESSION STATISTICS & OCCUPANCY RATE
+    // =========================================================================
+    function SessionStatistics({ sessions }) {
+      const occupancyRate = sessions.totalAvailablePlaces > 0
+        ? (sessions.totalReservations / sessions.totalAvailablePlaces) * 100
+        : 0;
+
+      const statCards = [
+        { label: "Total séances", value: sessions.total, tone: "text-on-surface" },
+        { label: "Terminées", value: sessions.completed, tone: "text-on-success-container" },
+        { label: "Annulées", value: sessions.cancelled, tone: "text-on-danger-container" },
+        { label: "À venir", value: sessions.upcoming, tone: "text-on-info-container" },
+        { label: "Réservations", value: sessions.totalReservations, tone: "text-on-primary-container" }
+      ];
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-headline text-title-lg text-on-surface">Statistiques des séances</h2>
+              <p className="font-body text-body-sm text-on-surface-muted">Participation, réservations et taux d'occupation</p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums">
+              Occupation : {occupancyRate.toFixed(1)}%
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-gutter-sm">
+            {statCards.map((s) => (
+              <div key={s.label} className="rounded-md bg-surface-secondary border border-outline p-3">
+                <p className="font-label text-label-sm text-on-surface-muted">{s.label}</p>
+                <p className={`font-headline text-title-lg tabular-nums mt-0.5 ${s.tone}`}>{formatNumber(s.value)}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-md bg-surface-secondary border border-outline p-gutter-md space-y-3">
+            <div className="flex items-center justify-between text-label-md font-label">
+              <span className="text-on-surface">Taux d'occupation global</span>
+              <span className="text-on-surface tabular-nums font-semibold">
+                {formatNumber(sessions.totalReservations)} / {formatNumber(sessions.totalAvailablePlaces)} places ({occupancyRate.toFixed(1)}%)
+              </span>
+            </div>
+            <div className="w-full h-3 rounded-full bg-surface overflow-hidden border border-outline">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${Math.min(100, occupancyRate)}%`, transition: "width 0.6s ease" }}
+              />
+            </div>
+
+            <div className="pt-2 space-y-2.5">
+              <p className="font-label text-label-sm text-on-surface-muted">Réservations vs capacité par discipline</p>
+              {sessions.byType.map((item) => {
+                const pct = item.capacity > 0 ? (item.reservations / item.capacity) * 100 : 0;
+                return (
+                  <div key={item.type} className="space-y-1">
+                    <div className="flex items-center justify-between text-label-sm font-label">
+                      <span className="text-on-surface">{item.type}</span>
+                      <span className="text-on-surface-muted tabular-nums">
+                        {formatNumber(item.reservations)} / {formatNumber(item.capacity)} ({pct.toFixed(1)}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-surface overflow-hidden">
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${Math.min(100, pct)}%`, backgroundColor: item.color }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 11. SESSION TYPE DISTRIBUTION CHART
+    // =========================================================================
+    function SessionTypeChart({ byType }) {
+      const [hoveredType, setHoveredType] = useState(null);
+      const totalSessions = byType.reduce((acc, t) => acc + t.count, 0) || 1;
+      const maxCount = Math.max(...byType.map((t) => t.count), 1);
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-3">
+          <div>
+            <h2 className="font-headline text-title-lg text-on-surface">Répartition par type de séance</h2>
+            <p className="font-body text-body-sm text-on-surface-muted">Musculation, Fitness, Yoga et Cardio</p>
+          </div>
+
+          <div className="space-y-gutter-md">
+            {byType.map((item) => {
+              const share = (item.count / totalSessions) * 100;
+              const barPct = (item.count / maxCount) * 100;
+              const isHov = hoveredType === item.type;
+              return (
+                <div
+                  key={item.type}
+                  onMouseEnter={() => setHoveredType(item.type)}
+                  onMouseLeave={() => setHoveredType(null)}
+                  className={`p-3 rounded-md border transition-colors cursor-pointer ${
+                    isHov ? "bg-surface-hover border-outline-strong" : "bg-surface-secondary border-outline"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                      <span className="font-label text-label-md text-on-surface font-semibold">{item.type}</span>
+                    </div>
+                    <div className="flex items-center gap-2 tabular-nums text-label-sm font-label">
+                      <span className="text-on-surface font-semibold">{formatNumber(item.count)} séances</span>
+                      <span className="text-on-surface-muted">({share.toFixed(1)}%)</span>
+                    </div>
+                  </div>
+                  <div className="w-full h-2.5 rounded-full bg-surface overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${barPct}%`,
+                        backgroundColor: item.color,
+                        transition: "width 0.5s ease"
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 12. EXPORT REPORTS COMPONENT (Browser CSV via Blob + URL.createObjectURL)
+    // =========================================================================
+    function ExportReports({ dataset, revenuePeriod, onExportSuccess }) {
+      const downloadCSV = (filename, headers, rows) => {
+        const escapeCell = (cell) => {
+          const str = String(cell ?? "");
+          if (str.includes(";") || str.includes('"') || str.includes("\n")) {
+            return `"${str.replace(/"/g, '""')}"`;
+          }
+          return str;
+        };
+        const csvLines = [
+          headers.map(escapeCell).join(";"),
+          ...rows.map((r) => r.map(escapeCell).join(";"))
+        ];
+        // UTF-8 BOM for clean French accent rendering in Microsoft Excel
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        onExportSuccess(`Rapport exporté : ${filename}`);
+      };
+
+      const exportRevenue = () => {
+        const series = REVENUE_CHART_SERIES[revenuePeriod] || REVENUE_CHART_SERIES.year;
+        downloadCSV(
+          `gymmanager_rapport_revenus_${TODAY_ISO}.csv`,
+          ["Période", "Revenus (DH)", "Période précédente (DH)", "Variation (%)"],
+          series.map((s) => [
+            s.label,
+            s.revenue,
+            s.prev,
+            (((s.revenue - s.prev) / s.prev) * 100).toFixed(1)
+          ])
+        );
+      };
+
+      const exportMembers = () => {
+        downloadCSV(
+          `gymmanager_rapport_membres_${TODAY_ISO}.csv`,
+          ["Segment", "Nouveaux membres", "Période précédente"],
+          dataset.newMembersTrend.map((t) => [t.label, t.current, t.previous])
+        );
+      };
+
+      const exportSubscriptions = () => {
+        const total = dataset.subscriptions.distribution.reduce((a, b) => a + b.count, 0) || 1;
+        downloadCSV(
+          `gymmanager_rapport_abonnements_${TODAY_ISO}.csv`,
+          ["Catégorie", "Nombre d'abonnements", "Part (%)"],
+          dataset.subscriptions.distribution.map((d) => [
+            d.name,
+            d.count,
+            ((d.count / total) * 100).toFixed(1)
+          ])
+        );
+      };
+
+      const exportSessions = () => {
+        downloadCSV(
+          `gymmanager_rapport_seances_${TODAY_ISO}.csv`,
+          ["Type de séance", "Nombre de séances", "Réservations", "Capacité totale", "Taux d'occupation (%)"],
+          dataset.sessions.byType.map((s) => [
+            s.type,
+            s.count,
+            s.reservations,
+            s.capacity,
+            ((s.reservations / s.capacity) * 100).toFixed(1)
+          ])
+        );
+      };
+
+      const exportComplete = () => {
+        const activeRate = ((dataset.subscriptions.active / dataset.subscriptions.total) * 100).toFixed(1);
+        const occRate = ((dataset.sessions.totalReservations / dataset.sessions.totalAvailablePlaces) * 100).toFixed(1);
+        downloadCSV(
+          `gymmanager_rapport_complet_${TODAY_ISO}.csv`,
+          ["Section", "Indicateur", "Valeur", "Détail / Variation"],
+          [
+            ["Vue d'ensemble", "Revenus totaux (DH)", dataset.overview.revenue.value, `${dataset.overview.revenue.change}%`],
+            ["Vue d'ensemble", "Total membres", dataset.overview.members.value, `${dataset.overview.members.change}%`],
+            ["Vue d'ensemble", "Abonnements actifs", dataset.overview.activeSubscriptions.value, `${dataset.overview.activeSubscriptions.change}%`],
+            ["Vue d'ensemble", "Total séances", dataset.overview.sessions.value, `${dataset.overview.sessions.change}%`],
+            ["Abonnements", "Taux d'abonnements actifs (%)", activeRate, `${dataset.subscriptions.active}/${dataset.subscriptions.total}`],
+            ["Abonnements", "Expirés", dataset.subscriptions.expired, "Parc global"],
+            ["Abonnements", "En attente", dataset.subscriptions.pending, "Parc global"],
+            ["Séances", "Taux d'occupation (%)", occRate, `${dataset.sessions.totalReservations}/${dataset.sessions.totalAvailablePlaces}`],
+            ...dataset.sessions.byType.map((s) => ["Séances par type", s.type, s.count, `${s.reservations} réservations`])
+          ]
+        );
+      };
+
+      const reports = [
+        { title: "Rapport des revenus", desc: "Encaissements mensuels et comparatifs en DH", icon: "Wallet", onClick: exportRevenue },
+        { title: "Rapport des membres", desc: "Évolution des nouvelles inscriptions", icon: "Users", onClick: exportMembers },
+        { title: "Rapport des abonnements", desc: "Répartition par formule et taux actif", icon: "CreditCard", onClick: exportSubscriptions },
+        { title: "Rapport des séances", desc: "Types de séances, réservations et occupation", icon: "CalendarDays", onClick: exportSessions }
+      ];
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h2 className="font-headline text-title-lg text-on-surface">Exportation des rapports (CSV)</h2>
+              <p className="font-body text-body-sm text-on-surface-muted">
+                Fichiers UTF-8 générés localement, compatibles Microsoft Excel.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={exportComplete}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors"
+            >
+              <Icon name="Download" className="w-4 h-4" />
+              <span>Exporter le rapport complet</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+            {reports.map((rep) => (
+              <div
+                key={rep.title}
+                className="rounded-md bg-surface-secondary border border-outline p-gutter-md flex flex-col justify-between gap-gutter-md hover:border-outline-strong transition-colors"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-md bg-primary-container/50 border border-primary/30 text-on-primary-container flex items-center justify-center shrink-0">
+                    <Icon name={rep.icon} className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-label text-label-md text-on-surface font-semibold">{rep.title}</h3>
+                    <p className="font-body text-body-sm text-on-surface-muted mt-0.5">{rep.desc}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={rep.onClick}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-surface-card border border-outline hover:bg-surface-hover text-label-md text-on-surface transition-colors"
+                >
+                  <Icon name="FileSpreadsheet" className="w-4 h-4 text-on-primary-container" />
+                  <span>Télécharger CSV</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 13. DESIGNED CUSTOM CURSOR (Matches Modules 1–6)
+    // =========================================================================
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, label, [role='button']")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "2px",
+              backgroundColor: "#F8FAFC",
+              border: "1.5px solid #8B5CF6",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.85)",
+              pointerEvents: "none",
+              zIndex: 10000,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    // =========================================================================
+    // 14. MAIN PAGE APPLICATION
+    // =========================================================================
+    function AnalyticsApp() {
+      const [activeNav, setActiveNav] = useState("analytics");
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [search, setSearch] = useState("");
+      const [globalPeriod, setGlobalPeriod] = useState("year");
+      const [customStart, setCustomStart] = useState("2026-10-01");
+      const [customEnd, setCustomEnd] = useState(TODAY_ISO);
+      const [revenuePeriod, setRevenuePeriod] = useState("year");
+      const [isLoading, setIsLoading] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        window.clearTimeout(window.__gmAnalyticsToast);
+        window.__gmAnalyticsToast = window.setTimeout(() => setToast(null), 3200);
+      };
+
+      const handlePeriodChange = (nextPeriod) => {
+        setIsLoading(true);
+        setGlobalPeriod(nextPeriod);
+        window.setTimeout(() => setIsLoading(false), 180);
+      };
+
+      const handleReset = () => {
+        setGlobalPeriod("year");
+        setRevenuePeriod("year");
+        setCustomStart("2026-10-01");
+        setCustomEnd(TODAY_ISO);
+        setSearch("");
+        showToast("Filtres réinitialisés sur l'année complète.");
+      };
+
+      const activeDataset = useMemo(() => {
+        if (globalPeriod === "custom") {
+          return buildCustomDataset(customStart, customEnd);
+        }
+        return ANALYTICS_MOCK_DATA[globalPeriod] || ANALYTICS_MOCK_DATA.year;
+      }, [globalPeriod, customStart, customEnd]);
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="flex-1 lg:pl-sidebar-width min-w-0 flex flex-col min-h-screen">
+            <Topbar
+              onOpenMobile={() => setMobileOpen(true)}
+              search={search}
+              onSearchChange={setSearch}
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-xl space-y-gutter-lg max-w-[1440px] w-full mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md gm-reveal">
+                <div>
+                  <h2 className="font-headline text-headline-md text-on-surface">Analytique & Rapports</h2>
+                  <p className="font-body text-body-md text-on-surface-muted">
+                    Pilotez la performance financière, la croissance des membres et l'occupation des séances.
+                  </p>
+                </div>
+              </div>
+
+              <DateRangeFilter
+                period={globalPeriod}
+                onPeriodChange={handlePeriodChange}
+                customStart={customStart}
+                onCustomStartChange={setCustomStart}
+                customEnd={customEnd}
+                onCustomEndChange={setCustomEnd}
+                onReset={handleReset}
+                activeLabel={activeDataset ? activeDataset.label : "Plage de dates invalide"}
+                isLoading={isLoading}
+              />
+
+              {!activeDataset ? (
+                <div className="rounded-lg bg-surface-card border border-outline p-gutter-xl text-center space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-danger-container text-on-danger-container mx-auto flex items-center justify-center">
+                    <Icon name="CalendarX2" className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-headline text-title-lg text-on-surface">Aucune donnée pour cette plage</h3>
+                  <p className="font-body text-body-sm text-on-surface-muted">
+                    La date de début doit être antérieure ou égale à la date de fin.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-deep text-on-primary-deep font-label text-label-md font-semibold"
+                  >
+                    <Icon name="RotateCcw" className="w-4 h-4" />
+                    <span>Réinitialiser les filtres</span>
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <AnalyticsOverview overview={activeDataset.overview} isLoading={isLoading} />
+
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+                    <div className="xl:col-span-7">
+                      <RevenueChart
+                        periodFilter={revenuePeriod}
+                        onPeriodFilterChange={setRevenuePeriod}
+                      />
+                    </div>
+                    <div className="xl:col-span-5">
+                      <NewMembersChart
+                        summary={activeDataset.newMembersSummary}
+                        trend={activeDataset.newMembersTrend}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+                    <SubscriptionStatistics subscriptions={activeDataset.subscriptions} />
+                    <SubscriptionDistributionChart subscriptions={activeDataset.subscriptions} />
+                  </div>
+
+                  <div className="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+                    <div className="xl:col-span-7">
+                      <SessionStatistics sessions={activeDataset.sessions} />
+                    </div>
+                    <div className="xl:col-span-5">
+                      <SessionTypeChart byType={activeDataset.sessions.byType} />
+                    </div>
+                  </div>
+
+                  <ExportReports
+                    dataset={activeDataset}
+                    revenuePeriod={revenuePeriod}
+                    onExportSuccess={showToast}
+                  />
+                </>
+              )}
+            </main>
+          </div>
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-success-container text-on-success-container border border-success/40 shadow-lg"
+            >
+              <Icon name="CheckCircle2" className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast}</span>
+            </div>
+          )}
+
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<AnalyticsApp />);
+  </script>
+
+
+</body></html>

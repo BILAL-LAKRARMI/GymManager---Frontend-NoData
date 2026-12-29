@@ -1,0 +1,1987 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Gestion des séances</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.18s; }
+    .gm-delay-2 { animation-delay: 0.45s; }
+    .gm-delay-3 { animation-delay: 0.72s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. CONSTANTS, CROSS-MODULE DATA (COACHES & MEMBERS) & STORAGE
+    // =========================================================================
+    const SESSIONS_KEY = "gymmanager_seances_v1";
+    const COACHES_KEY = "gymmanager_coaches_v1";
+    const MEMBERS_KEY = "gymmanager_members_v1";
+    const TODAY_ISO = "2026-12-28";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const SESSION_TYPES = ["Musculation", "Fitness", "Yoga", "Cardio"];
+    const SESSION_STATUSES = ["Planifiée", "En cours", "Terminée", "Annulée"];
+    const DAYS_FR = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const WEEK_DAYS_MON_SUN = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+    const FALLBACK_COACHES = [
+      {
+        id: 1,
+        nom: "Berrada",
+        prenom: "Tariq",
+        specialite: "Musculation",
+        disponibilites: [
+          { id: 101, jour: "Lundi", heure_debut: "08:00", heure_fin: "13:00", disponible: true },
+          { id: 102, jour: "Lundi", heure_debut: "16:00", heure_fin: "20:00", disponible: true },
+          { id: 103, jour: "Mardi", heure_debut: "09:00", heure_fin: "14:00", disponible: true },
+          { id: 104, jour: "Mercredi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 105, jour: "Jeudi", heure_debut: "15:00", heure_fin: "20:00", disponible: true },
+          { id: 106, jour: "Vendredi", heure_debut: "09:00", heure_fin: "13:00", disponible: true }
+        ]
+      },
+      {
+        id: 2,
+        nom: "Chraibi",
+        prenom: "Nadia",
+        specialite: "Yoga",
+        disponibilites: [
+          { id: 201, jour: "Lundi", heure_debut: "09:30", heure_fin: "12:30", disponible: true },
+          { id: 202, jour: "Mardi", heure_debut: "17:30", heure_fin: "20:30", disponible: true },
+          { id: 203, jour: "Jeudi", heure_debut: "09:30", heure_fin: "12:30", disponible: true },
+          { id: 204, jour: "Samedi", heure_debut: "09:00", heure_fin: "13:00", disponible: true },
+          { id: 205, jour: "Dimanche", heure_debut: "10:00", heure_fin: "12:00", disponible: true }
+        ]
+      },
+      {
+        id: 3,
+        nom: "El Amrani",
+        prenom: "Sami",
+        specialite: "Cardio",
+        disponibilites: [
+          { id: 301, jour: "Lundi", heure_debut: "17:00", heure_fin: "21:00", disponible: true },
+          { id: 302, jour: "Mercredi", heure_debut: "17:00", heure_fin: "21:00", disponible: true },
+          { id: 303, jour: "Vendredi", heure_debut: "17:00", heure_fin: "20:30", disponible: true },
+          { id: 304, jour: "Samedi", heure_debut: "14:00", heure_fin: "18:00", disponible: true }
+        ]
+      },
+      {
+        id: 4,
+        nom: "Bennani",
+        prenom: "Lina",
+        specialite: "Fitness",
+        disponibilites: [
+          { id: 401, jour: "Mardi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 402, jour: "Mercredi", heure_debut: "14:00", heure_fin: "19:00", disponible: true },
+          { id: 403, jour: "Jeudi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 404, jour: "Vendredi", heure_debut: "15:00", heure_fin: "19:00", disponible: true }
+        ]
+      }
+    ];
+
+    const FALLBACK_MEMBERS = [
+      { id: "MEM-1048", firstName: "Youssef", lastName: "Benali", email: "youssef.benali@atlasmail.ma" },
+      { id: "MEM-1047", firstName: "Salma", lastName: "El Fassi", email: "salma.elfassi@casanet.ma" },
+      { id: "MEM-1046", firstName: "Mehdi", lastName: "Tazi", email: "m.tazi@outlook.fr" },
+      { id: "MEM-1045", firstName: "Camille", lastName: "Laurent", email: "camille.laurent@gmail.com" },
+      { id: "MEM-1042", firstName: "Amine", lastName: "Idrissi", email: "amine.idrissi@gmail.com" },
+      { id: "MEM-1040", firstName: "Hamza", lastName: "Alaoui", email: "hamza.alaoui@yahoo.fr" },
+      { id: "MEM-1039", firstName: "Kenza", lastName: "Chraibi", email: "kenza.chraibi@menara.ma" },
+      { id: "MEM-1037", firstName: "Imane", lastName: "Benchekroun", email: "imane.benchekroun@gmail.com" }
+    ];
+
+    const INITIAL_SESSIONS = [
+      {
+        id: 1,
+        nom: "Force & Hypertrophie Matin",
+        type: "Musculation",
+        description: "Séance encadrée sur mouvements polyarticulaires (squat, développé couché, soulevé de terre).",
+        coach_id: 1,
+        date: "2026-12-28",
+        heure_debut: "09:00",
+        heure_fin: "10:30",
+        capacite_max: 16,
+        statut: "Planifiée",
+        reservations: [
+          { id: 1001, membre_id: "MEM-1048", membre_nom: "Youssef Benali", membre_email: "youssef.benali@atlasmail.ma", date_reservation: "2026-12-26", statut: "Confirmée" },
+          { id: 1002, membre_id: "MEM-1042", membre_nom: "Amine Idrissi", membre_email: "amine.idrissi@gmail.com", date_reservation: "2026-12-26", statut: "Confirmée" },
+          { id: 1003, membre_id: "MEM-1040", membre_nom: "Hamza Alaoui", membre_email: "hamza.alaoui@yahoo.fr", date_reservation: "2026-12-27", statut: "Confirmée" },
+          { id: 1004, membre_id: "MEM-1046", membre_nom: "Mehdi Tazi", membre_email: "m.tazi@outlook.fr", date_reservation: "2026-12-27", statut: "Annulée" }
+        ]
+      },
+      {
+        id: 2,
+        nom: "Vinyasa Flow & Mobilité",
+        type: "Yoga",
+        description: "Enchaînement fluide et travail respiratoire pour améliorer souplesse et récupération.",
+        coach_id: 2,
+        date: "2026-12-28",
+        heure_debut: "10:00",
+        heure_fin: "11:15",
+        capacite_max: 14,
+        statut: "Planifiée",
+        reservations: [
+          { id: 1005, membre_id: "MEM-1047", membre_nom: "Salma El Fassi", membre_email: "salma.elfassi@casanet.ma", date_reservation: "2026-12-25", statut: "Confirmée" },
+          { id: 1006, membre_id: "MEM-1039", membre_nom: "Kenza Chraibi", membre_email: "kenza.chraibi@menara.ma", date_reservation: "2026-12-27", statut: "Confirmée" }
+        ]
+      },
+      {
+        id: 3,
+        nom: "HIIT Burn 45",
+        type: "Cardio",
+        description: "Circuit fractionné haute intensité pour booster la capacité aérobie et la dépense calorique.",
+        coach_id: 3,
+        date: "2026-12-28",
+        heure_debut: "18:00",
+        heure_fin: "19:00",
+        capacite_max: 20,
+        statut: "Planifiée",
+        reservations: [
+          { id: 1007, membre_id: "MEM-1045", membre_nom: "Camille Laurent", membre_email: "camille.laurent@gmail.com", date_reservation: "2026-12-26", statut: "Confirmée" },
+          { id: 1008, membre_id: "MEM-1037", membre_nom: "Imane Benchekroun", membre_email: "imane.benchekroun@gmail.com", date_reservation: "2026-12-27", statut: "Confirmée" },
+          { id: 1009, membre_id: "MEM-1048", membre_nom: "Youssef Benali", membre_email: "youssef.benali@atlasmail.ma", date_reservation: "2026-12-28", statut: "Confirmée" }
+        ]
+      },
+      {
+        id: 4,
+        nom: "Cross-Training Fonctionnel",
+        type: "Fitness",
+        description: "Ateliers kettlebell, TRX et gainage dynamique adaptés à tous les niveaux.",
+        coach_id: 4,
+        date: "2026-12-29",
+        heure_debut: "09:00",
+        heure_fin: "10:00",
+        capacite_max: 15,
+        statut: "Planifiée",
+        reservations: [
+          { id: 1010, membre_id: "MEM-1042", membre_nom: "Amine Idrissi", membre_email: "amine.idrissi@gmail.com", date_reservation: "2026-12-27", statut: "Confirmée" }
+        ]
+      },
+      {
+        id: 5,
+        nom: "Hatha Yoga Soir",
+        type: "Yoga",
+        description: "Postures tenues, relaxation profonde et relâchement des tensions musculaires.",
+        coach_id: 2,
+        date: "2026-12-29",
+        heure_debut: "18:00",
+        heure_fin: "19:15",
+        capacite_max: 12,
+        statut: "Planifiée",
+        reservations: [
+          { id: 1011, membre_id: "MEM-1047", membre_nom: "Salma El Fassi", membre_email: "salma.elfassi@casanet.ma", date_reservation: "2026-12-28", statut: "Confirmée" }
+        ]
+      },
+      {
+        id: 6,
+        nom: "Cardio Boxing",
+        type: "Cardio",
+        description: "Frappes sur sac et déplacements rapides sans contact pour travailler l'explosivité.",
+        coach_id: 3,
+        date: "2026-12-30",
+        heure_debut: "17:30",
+        heure_fin: "18:30",
+        capacite_max: 18,
+        statut: "Planifiée",
+        reservations: []
+      },
+      {
+        id: 7,
+        nom: "Upper Body Power",
+        type: "Musculation",
+        description: "Focus dos, épaules et bras avec suivi des charges progressives.",
+        coach_id: 1,
+        date: "2026-12-31",
+        heure_debut: "16:00",
+        heure_fin: "17:30",
+        capacite_max: 14,
+        statut: "Annulée",
+        reservations: [
+          { id: 1012, membre_id: "MEM-1040", membre_nom: "Hamza Alaoui", membre_email: "hamza.alaoui@yahoo.fr", date_reservation: "2026-12-26", statut: "Annulée" }
+        ]
+      }
+    ];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return fallback;
+    }
+
+    function safeSave(key, data) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function getDayNameFr(isoDate) {
+      if (!isoDate) return "";
+      const d = new Date(isoDate + "T00:00:00");
+      if (isNaN(d.getTime())) return "";
+      return DAYS_FR[d.getDay()];
+    }
+
+    function formatDateFr(isoDate) {
+      if (!isoDate) return "—";
+      const months = ["janv.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || ""} ${parts[0]}`;
+    }
+
+    function getMondayOfWeek(isoDate) {
+      const d = new Date(isoDate + "T00:00:00");
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      d.setDate(diff);
+      return d;
+    }
+
+    function addDaysISO(dateObj, days) {
+      const copy = new Date(dateObj);
+      copy.setDate(copy.getDate() + days);
+      const y = copy.getFullYear();
+      const m = String(copy.getMonth() + 1).padStart(2, "0");
+      const d = String(copy.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getConfirmedCount(session) {
+      return (session.reservations || []).filter((r) => r.statut === "Confirmée").length;
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Identical to Modules 1–4)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tracking-tight">
+                      GymManager
+                    </span>
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                      Admin SaaS
+                    </span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Fermer le menu"
+                  className="lg:hidden p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span data-design-text-token="label-lg">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold shrink-0">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface truncate">
+                    {SHARED_SHELL.admin.name}
+                  </p>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted truncate">
+                    {SHARED_SHELL.admin.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span data-design-text-token="label-md">Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, globalSearch, onGlobalSearchChange, onNotificationClick, unreadCount, breadcrumbTail, pageTitle }) {
+      const formattedDate = "Lundi 28 déc. 2026";
+
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-gutter-xs text-on-surface-muted">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm">Home</span>
+                <span aria-hidden="true">/</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">{breadcrumbTail}</span>
+              </div>
+              <h1 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface truncate">
+                {pageTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                placeholder="Rechercher une séance, coach..."
+                aria-label="Rechercher une séance"
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-secondary border border-outline text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+              <span data-design-text-token="label-md" className="font-label text-label-md tabular-nums">
+                {formattedDate}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onNotificationClick}
+              aria-label="Notifications"
+              className="relative w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover flex items-center justify-center transition-colors duration-state-change"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+              )}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline">
+              <div className="w-9 h-9 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-md font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden lg:block leading-tight">
+                <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                  {SHARED_SHELL.admin.name}
+                </p>
+                <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                  Admin
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. BADGES
+    // =========================================================================
+    function SessionTypeBadge({ type }) {
+      const map = {
+        Musculation: "bg-primary-container text-on-primary-container border-primary/30",
+        Fitness: "bg-info-container text-on-info-container border-info/30",
+        Yoga: "bg-success-container text-on-success-container border-success/30",
+        Cardio: "bg-warning-container text-on-warning-container border-warning/30"
+      };
+      return (
+        <span className={`inline-flex items-center px-2.5 py-1 rounded border font-label text-label-sm whitespace-nowrap ${map[type] || "bg-surface-secondary text-on-surface-muted border-outline"}`}>
+          {type}
+        </span>
+      );
+    }
+
+    function SessionStatusBadge({ statut }) {
+      const map = {
+        Planifiée: "bg-info-container text-on-info-container border-info/30",
+        "En cours": "bg-primary-container text-on-primary-container border-primary/30",
+        Terminée: "bg-success-container text-on-success-container border-success/30",
+        Annulée: "bg-danger-container text-on-danger-container border-danger/30"
+      };
+      return (
+        <span className={`inline-flex items-center px-2.5 py-1 rounded-full border font-label text-label-sm whitespace-nowrap ${map[statut] || "bg-surface-secondary text-on-surface-muted border-outline"}`}>
+          {statut}
+        </span>
+      );
+    }
+
+    // =========================================================================
+    // 5. SESSION STATISTICS (4 KPI CARDS)
+    // =========================================================================
+    function SessionStatistics({ sessions }) {
+      const stats = useMemo(() => {
+        const total = sessions.length;
+        const today = sessions.filter((s) => s.date === TODAY_ISO && s.statut !== "Annulée").length;
+        const totalRes = sessions.reduce((acc, s) => acc + getConfirmedCount(s), 0);
+        const availPlaces = sessions
+          .filter((s) => s.statut !== "Annulée" && s.statut !== "Terminée")
+          .reduce((acc, s) => acc + Math.max(0, s.capacite_max - getConfirmedCount(s)), 0);
+        return { total, today, totalRes, availPlaces };
+      }, [sessions]);
+
+      const cards = [
+        {
+          id: "total",
+          label: "Total des séances",
+          value: String(stats.total),
+          icon: "CalendarDays",
+          iconBox: "bg-primary-container text-on-primary-container border-primary/25",
+          sub: "Toutes disciplines confondues",
+          subTone: "text-on-surface-muted"
+        },
+        {
+          id: "today",
+          label: "Séances aujourd'hui",
+          value: String(stats.today),
+          icon: "Clock",
+          iconBox: "bg-info-container text-on-info-container border-info/25",
+          sub: "Lundi 28 décembre 2026",
+          subTone: "text-on-info-container"
+        },
+        {
+          id: "reservations",
+          label: "Total des réservations",
+          value: String(stats.totalRes),
+          icon: "UserCheck",
+          iconBox: "bg-success-container text-on-success-container border-success/25",
+          sub: "Places confirmées actives",
+          subTone: "text-on-success-container"
+        },
+        {
+          id: "places",
+          label: "Places disponibles",
+          value: String(stats.availPlaces),
+          icon: "Sparkles",
+          iconBox: "bg-warning-container text-on-warning-container border-warning/25",
+          sub: "Capacité restante ouverte",
+          subTone: "text-on-warning-container"
+        }
+      ];
+
+      return (
+        <section aria-label="Statistiques des séances" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md gm-reveal gm-delay-1">
+          {cards.map((c) => (
+            <div
+              key={c.id}
+              className="rounded-lg bg-surface-card border border-outline p-gutter-lg hover:border-outline-strong transition-colors"
+            >
+              <div className="flex items-start justify-between gap-gutter-md">
+                <div className="space-y-1">
+                  <p className="font-label text-label-md text-on-surface-muted">{c.label}</p>
+                  <p className="font-headline text-display-sm text-on-surface tabular-nums">{c.value}</p>
+                </div>
+                <div className={`w-11 h-11 rounded-md border flex items-center justify-center shrink-0 ${c.iconBox}`}>
+                  <Icon name={c.icon} className="w-5 h-5" />
+                </div>
+              </div>
+              <div className="mt-gutter-md pt-gutter-sm border-t border-outline">
+                <span className={`font-label text-label-sm ${c.subTone}`}>{c.sub}</span>
+              </div>
+            </div>
+          ))}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 6. CREATE / EDIT SESSION MODAL (With Coach Availability & Overlap Checks)
+    // =========================================================================
+    function SessionFormModal({ open, mode, initialSession, coaches, allSessions, onClose, onSave }) {
+      const [form, setForm] = useState({
+        nom: "",
+        type: "Musculation",
+        description: "",
+        coach_id: coaches[0]?.id ? String(coaches[0].id) : "",
+        date: TODAY_ISO,
+        heure_debut: "10:00",
+        heure_fin: "11:00",
+        capacite_max: "15"
+      });
+      const [errors, setErrors] = useState({});
+
+      useEffect(() => {
+        if (!open) return;
+        if (mode === "edit" && initialSession) {
+          setForm({
+            nom: initialSession.nom || "",
+            type: initialSession.type || "Musculation",
+            description: initialSession.description || "",
+            coach_id: String(initialSession.coach_id || ""),
+            date: initialSession.date || TODAY_ISO,
+            heure_debut: initialSession.heure_debut || "10:00",
+            heure_fin: initialSession.heure_fin || "11:00",
+            capacite_max: String(initialSession.capacite_max ?? 15)
+          });
+        } else {
+          setForm({
+            nom: "",
+            type: "Musculation",
+            description: "",
+            coach_id: coaches[0]?.id ? String(coaches[0].id) : "",
+            date: TODAY_ISO,
+            heure_debut: "10:00",
+            heure_fin: "11:00",
+            capacite_max: "15"
+          });
+        }
+        setErrors({});
+      }, [open, mode, initialSession, coaches]);
+
+      if (!open) return null;
+
+      const selectedCoach = coaches.find((c) => String(c.id) === String(form.coach_id));
+      const dayName = getDayNameFr(form.date);
+      const coachDaySlots = (selectedCoach?.disponibilites || []).filter((d) => d.jour === dayName && d.disponible);
+
+      const validate = () => {
+        const next = {};
+        if (!form.nom.trim()) next.nom = "Le nom de la séance est obligatoire.";
+        if (!form.description.trim()) next.description = "La description est obligatoire.";
+        if (!form.coach_id) next.coach_id = "Veuillez sélectionner un coach responsable.";
+        if (!form.date) next.date = "La date est obligatoire.";
+        if (!form.heure_debut || !form.heure_fin || form.heure_fin <= form.heure_debut) {
+          next.heure_fin = "L'heure de fin doit être postérieure à l'heure de début.";
+        }
+
+        const cap = Number(form.capacite_max);
+        if (!cap || cap < 1 || cap > 200) {
+          next.capacite_max = "Capacité invalide (1 à 200).";
+        }
+        if (mode === "edit" && initialSession) {
+          const confirmed = getConfirmedCount(initialSession);
+          if (cap < confirmed) {
+            next.capacite_max = `La capacité ne peut pas être inférieure aux ${confirmed} réservation(s) confirmée(s).`;
+          }
+        }
+
+        // Coach availability check (Module 4 integration)
+        if (selectedCoach && form.date && form.heure_debut && form.heure_fin && form.heure_fin > form.heure_debut) {
+          const fitsAvailability = coachDaySlots.some(
+            (slot) => form.heure_debut >= slot.heure_debut && form.heure_fin <= slot.heure_fin
+          );
+          if (!fitsAvailability) {
+            next.coach_id = `${selectedCoach.prenom} ${selectedCoach.nom} n'est pas disponible le ${dayName} sur ce créneau (${form.heure_debut}–${form.heure_fin}).`;
+          }
+
+          // Overlap check against other active sessions for same coach & date
+          const conflict = allSessions.find((s) => {
+            if (mode === "edit" && initialSession && s.id === initialSession.id) return false;
+            if (s.statut === "Annulée") return false;
+            if (String(s.coach_id) !== String(form.coach_id)) return false;
+            if (s.date !== form.date) return false;
+            return form.heure_debut < s.heure_fin && form.heure_fin > s.heure_debut;
+          });
+          if (conflict) {
+            next.heure_debut = `Chevauchement détecté avec "${conflict.nom}" (${conflict.heure_debut}–${conflict.heure_fin}).`;
+          }
+        }
+
+        setErrors(next);
+        return Object.keys(next).length === 0;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        onSave({
+          nom: form.nom.trim(),
+          type: form.type,
+          description: form.description.trim(),
+          coach_id: Number(form.coach_id),
+          date: form.date,
+          heure_debut: form.heure_debut,
+          heure_fin: form.heure_fin,
+          capacite_max: Number(form.capacite_max)
+        });
+      };
+
+      return (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto">
+          <div className="w-full max-w-2xl rounded-lg bg-surface-card border border-outline-strong shadow-2xl my-auto">
+            <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline">
+              <div>
+                <h2 className="font-headline text-title-lg text-on-surface">
+                  {mode === "edit" ? "Modifier la séance" : "Créer une séance"}
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-muted">
+                  Vérification automatique des disponibilités du coach et des chevauchements horaires.
+                </p>
+              </div>
+              <button type="button" onClick={onClose} className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Nom de la séance *</label>
+                  <input
+                    type="text"
+                    value={form.nom}
+                    onChange={(e) => setForm({ ...form, nom: e.target.value })}
+                    placeholder="Ex. HIIT Burn 45"
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
+                  />
+                  {errors.nom && <p className="mt-1 text-label-sm text-on-danger-container">{errors.nom}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Type de séance *</label>
+                  <select
+                    value={form.type}
+                    onChange={(e) => setForm({ ...form, type: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    {SESSION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Coach responsable *</label>
+                  <select
+                    value={form.coach_id}
+                    onChange={(e) => setForm({ ...form, coach_id: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    {coaches.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.prenom} {c.nom} ({c.specialite})
+                      </option>
+                    ))}
+                  </select>
+                  {selectedCoach && (
+                    <p className="mt-1 text-label-sm text-on-surface-muted">
+                      Créneaux {dayName} :{" "}
+                      {coachDaySlots.length > 0
+                        ? coachDaySlots.map((s) => `${s.heure_debut}–${s.heure_fin}`).join(", ")
+                        : "Aucune disponibilité active"}
+                    </p>
+                  )}
+                  {errors.coach_id && <p className="mt-1 text-label-sm text-on-danger-container">{errors.coach_id}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Capacité maximale *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="200"
+                    value={form.capacite_max}
+                    onChange={(e) => setForm({ ...form, capacite_max: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.capacite_max && <p className="mt-1 text-label-sm text-on-danger-container">{errors.capacite_max}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Date *</label>
+                  <input
+                    type="date"
+                    value={form.date}
+                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.date && <p className="mt-1 text-label-sm text-on-danger-container">{errors.date}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Heure de début *</label>
+                  <input
+                    type="time"
+                    value={form.heure_debut}
+                    onChange={(e) => setForm({ ...form, heure_debut: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.heure_debut && <p className="mt-1 text-label-sm text-on-danger-container">{errors.heure_debut}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Heure de fin *</label>
+                  <input
+                    type="time"
+                    value={form.heure_fin}
+                    onChange={(e) => setForm({ ...form, heure_fin: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.heure_fin && <p className="mt-1 text-label-sm text-on-danger-container">{errors.heure_fin}</p>}
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Description *</label>
+                <textarea
+                  rows="3"
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Objectifs de la séance, matériel requis..."
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
+                />
+                {errors.description && <p className="mt-1 text-label-sm text-on-danger-container">{errors.description}</p>}
+              </div>
+
+              <div className="pt-gutter-sm border-t border-outline flex justify-end gap-gutter-sm">
+                <button type="button" onClick={onClose} className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md">
+                  Annuler
+                </button>
+                <button type="submit" className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold">
+                  <Icon name="Check" className="w-4 h-4" />
+                  <span>{mode === "edit" ? "Enregistrer" : "Créer la séance"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. CANCEL SESSION CONFIRMATION MODAL
+    // =========================================================================
+    function CancelSessionModal({ session, onCancel, onConfirm }) {
+      if (!session) return null;
+
+      return (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80">
+          <div className="w-full max-w-md rounded-lg bg-surface-card border border-outline-strong p-gutter-lg shadow-2xl space-y-gutter-md">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-11 h-11 rounded-md bg-danger-container text-on-danger-container border border-danger/30 flex items-center justify-center shrink-0">
+                <Icon name="Ban" className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="font-headline text-title-md text-on-surface">
+                  Annuler cette séance ?
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-muted">
+                  La séance <strong className="text-on-surface">{session.nom}</strong> passera au statut <strong className="text-on-danger-container">Annulée</strong>. L'historique des réservations sera conservé.
+                </p>
+              </div>
+            </div>
+            <div className="pt-gutter-sm border-t border-outline flex justify-end gap-gutter-sm">
+              <button type="button" onClick={onCancel} className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md">
+                Retour
+              </button>
+              <button type="button" onClick={() => onConfirm(session)} className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-danger hover:bg-danger/90 text-on-primary-deep font-label text-label-md font-semibold">
+                <Icon name="Ban" className="w-4 h-4" />
+                <span>Confirmer l'annulation</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. SESSION DETAILS & RESERVATION LIST VIEW
+    // =========================================================================
+    function SessionDetailsView({
+      session,
+      coach,
+      members,
+      onBack,
+      onEdit,
+      onCancelSession,
+      onAddReservation,
+      onToggleReservationStatus
+    }) {
+      const [resSearch, setResSearch] = useState("");
+      const [resStatus, setResStatus] = useState("Tous");
+      const [selectedMemberId, setSelectedMemberId] = useState(members[0]?.id || "");
+
+      const confirmed = getConfirmedCount(session);
+      const remaining = Math.max(0, session.capacite_max - confirmed);
+      const fillPct = session.capacite_max > 0 ? Math.min(100, Math.round((confirmed / session.capacite_max) * 100)) : 0;
+
+      const filteredReservations = useMemo(() => {
+        const q = resSearch.trim().toLowerCase();
+        return (session.reservations || []).filter((r) => {
+          const matchesQ = !q || r.membre_nom.toLowerCase().includes(q) || r.membre_email.toLowerCase().includes(q);
+          const matchesStatus = resStatus === "Tous" || r.statut === resStatus;
+          return matchesQ && matchesStatus;
+        });
+      }, [session.reservations, resSearch, resStatus]);
+
+      return (
+        <div className="space-y-gutter-lg gm-reveal">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md"
+            >
+              <Icon name="ArrowLeft" className="w-4 h-4" />
+              <span>Retour aux séances</span>
+            </button>
+
+            <div className="flex items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={() => onEdit(session)}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md"
+              >
+                <Icon name="Pencil" className="w-4 h-4" />
+                <span>Modifier</span>
+              </button>
+              {session.statut !== "Annulée" && (
+                <button
+                  type="button"
+                  onClick={() => onCancelSession(session)}
+                  className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-danger-container border border-danger/30 text-on-danger-container hover:bg-danger/20 font-label text-label-md"
+                >
+                  <Icon name="Ban" className="w-4 h-4" />
+                  <span>Annuler la séance</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Summary & Capacity Card */}
+          <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+            <div className="lg:col-span-2 space-y-gutter-sm">
+              <div className="flex flex-wrap items-center gap-gutter-sm">
+                <h2 className="font-headline text-headline-md text-on-surface">{session.nom}</h2>
+                <SessionTypeBadge type={session.type} />
+                <SessionStatusBadge statut={session.statut} />
+              </div>
+              <p className="font-body text-body-sm text-on-surface-muted text-pretty">{session.description}</p>
+              <div className="flex flex-wrap items-center gap-gutter-lg pt-2 text-body-sm text-on-surface-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon name="Award" className="w-4 h-4 text-on-primary-container" />
+                  Coach : <strong className="text-on-surface">{coach ? `${coach.prenom} ${coach.nom}` : "Non assigné"}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+                  {getDayNameFr(session.date)} {formatDateFr(session.date)}
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums">
+                  <Icon name="Clock" className="w-4 h-4 text-on-primary-container" />
+                  {session.heure_debut} – {session.heure_fin}
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-md bg-surface-secondary border border-outline p-gutter-md flex flex-col justify-between space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-md text-on-surface-muted">Capacité & places</span>
+                <span className="font-mono text-label-md text-on-surface tabular-nums">
+                  {confirmed} / {session.capacite_max}
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-full bg-surface overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${remaining === 0 ? "bg-danger" : "bg-primary"}`}
+                  style={{ width: `${fillPct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-label-sm">
+                <span className="text-on-success-container">{confirmed} confirmée(s)</span>
+                <span className={remaining === 0 ? "text-on-danger-container font-semibold" : "text-on-surface-muted"}>
+                  {remaining} place(s) restante(s)
+                </span>
+              </div>
+            </div>
+          </section>
+
+          {/* Reservations Table */}
+          <section className="rounded-lg bg-surface-card border border-outline overflow-hidden">
+            <div className="p-gutter-lg border-b border-outline flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+              <div>
+                <h3 className="font-headline text-title-lg text-on-surface">Liste des réservations</h3>
+                <p className="font-body text-body-sm text-on-surface-muted">
+                  Membres inscrits à cette séance (aucun surbooking possible).
+                </p>
+              </div>
+
+              {session.statut !== "Annulée" && (
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <select
+                    value={selectedMemberId}
+                    onChange={(e) => setSelectedMemberId(e.target.value)}
+                    className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+                  >
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.firstName} {m.lastName}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={remaining <= 0}
+                    onClick={() => onAddReservation(session.id, selectedMemberId)}
+                    className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary disabled:opacity-40 text-on-primary-deep font-label text-label-md font-semibold"
+                  >
+                    <Icon name="UserPlus" className="w-4 h-4" />
+                    <span>Réserver une place</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="p-gutter-md border-b border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <div className="relative flex-1 max-w-sm">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted pointer-events-none">
+                  <Icon name="Search" className="w-4 h-4" />
+                </span>
+                <input
+                  type="search"
+                  value={resSearch}
+                  onChange={(e) => setResSearch(e.target.value)}
+                  placeholder="Rechercher un membre..."
+                  className="w-full pl-9 pr-3 py-1.5 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface"
+                />
+              </div>
+              <select
+                value={resStatus}
+                onChange={(e) => setResStatus(e.target.value)}
+                className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+              >
+                <option value="Tous">Tous statuts</option>
+                <option value="Confirmée">Confirmée</option>
+                <option value="Annulée">Annulée</option>
+              </select>
+            </div>
+
+            {filteredReservations.length === 0 ? (
+              <div className="py-12 text-center text-body-sm text-on-surface-muted">
+                Aucune réservation pour cette séance.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-outline bg-surface-secondary/50 text-on-surface-muted">
+                      <th className="py-3 px-gutter-lg font-label text-label-sm uppercase">Membre</th>
+                      <th className="py-3 px-gutter-md font-label text-label-sm uppercase">Email</th>
+                      <th className="py-3 px-gutter-md font-label text-label-sm uppercase">Date de réservation</th>
+                      <th className="py-3 px-gutter-md font-label text-label-sm uppercase">Statut</th>
+                      <th className="py-3 px-gutter-lg font-label text-label-sm uppercase text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-outline">
+                    {filteredReservations.map((r) => (
+                      <tr key={r.id} className="hover:bg-surface-hover/40">
+                        <td className="py-3 px-gutter-lg font-label text-label-md text-on-surface font-semibold">{r.membre_nom}</td>
+                        <td className="py-3 px-gutter-md font-body text-body-sm text-on-surface-muted">{r.membre_email}</td>
+                        <td className="py-3 px-gutter-md font-body text-body-sm text-on-surface-muted tabular-nums">{formatDateFr(r.date_reservation)}</td>
+                        <td className="py-3 px-gutter-md">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full border font-label text-label-sm ${
+                            r.statut === "Confirmée"
+                              ? "bg-success-container text-on-success-container border-success/30"
+                              : "bg-danger-container text-on-danger-container border-danger/30"
+                          }`}>
+                            {r.statut}
+                          </span>
+                        </td>
+                        <td className="py-3 px-gutter-lg text-right">
+                          {session.statut !== "Annulée" && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleReservationStatus(session.id, r.id)}
+                              className="px-2.5 py-1 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface hover:bg-surface-hover"
+                            >
+                              {r.statut === "Confirmée" ? "Annuler" : "Reconfirmer"}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 9. WEEKLY SCHEDULE VIEW (Monday to Sunday Calendar)
+    // =========================================================================
+    function WeeklySchedule({ sessions, coaches, weekStart, onPrevWeek, onNextWeek, onCurrentWeek, onSelectSession }) {
+      const days = useMemo(() => {
+        return WEEK_DAYS_MON_SUN.map((label, idx) => {
+          const iso = addDaysISO(weekStart, idx);
+          const daySessions = sessions
+            .filter((s) => s.date === iso)
+            .sort((a, b) => a.heure_debut.localeCompare(b.heure_debut));
+          return { label, iso, daySessions };
+        });
+      }, [sessions, weekStart]);
+
+      const weekEndIso = addDaysISO(weekStart, 6);
+      const typeAccent = {
+        Musculation: "border-primary/50 bg-primary-container/30",
+        Fitness: "border-info/50 bg-info-container/30",
+        Yoga: "border-success/50 bg-success-container/30",
+        Cardio: "border-warning/50 bg-warning-container/30"
+      };
+
+      return (
+        <section className="rounded-lg bg-surface-card border border-outline overflow-hidden gm-reveal gm-delay-2">
+          <div className="p-gutter-lg border-b border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div>
+              <h3 className="font-headline text-title-lg text-on-surface">Planning hebdomadaire</h3>
+              <p className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                Semaine du {formatDateFr(addDaysISO(weekStart, 0))} au {formatDateFr(weekEndIso)}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-gutter-xs">
+              <button
+                type="button"
+                onClick={onPrevWeek}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface hover:bg-surface-hover"
+              >
+                <Icon name="ChevronLeft" className="w-4 h-4" />
+                <span>Précédente</span>
+              </button>
+              <button
+                type="button"
+                onClick={onCurrentWeek}
+                className="px-3 py-2 rounded-md bg-primary-container border border-primary/30 text-on-primary-container font-label text-label-md font-semibold hover:bg-primary/20"
+              >
+                Semaine actuelle
+              </button>
+              <button
+                type="button"
+                onClick={onNextWeek}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface hover:bg-surface-hover"
+              >
+                <span>Suivante</span>
+                <Icon name="ChevronRight" className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-7 divide-y md:divide-y-0 md:divide-x divide-outline">
+            {days.map((day) => {
+              const isToday = day.iso === TODAY_ISO;
+              return (
+                <div key={day.iso} className="min-h-[260px] flex flex-col">
+                  <div className={`px-3 py-3 border-b border-outline flex items-center justify-between ${isToday ? "bg-primary-container/30" : "bg-surface-secondary/40"}`}>
+                    <div>
+                      <p className={`font-label text-label-md font-semibold ${isToday ? "text-on-primary-container" : "text-on-surface"}`}>
+                        {day.label}
+                      </p>
+                      <p className="font-mono text-label-sm text-on-surface-muted tabular-nums">
+                        {formatDateFr(day.iso)}
+                      </p>
+                    </div>
+                    {isToday && (
+                      <span className="px-2 py-0.5 rounded-full bg-primary-deep text-on-primary-deep font-label text-label-sm">
+                        Auj.
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="p-2.5 space-y-2 flex-1">
+                    {day.daySessions.length === 0 ? (
+                      <p className="text-label-sm text-on-surface-muted italic py-6 text-center">Aucune séance</p>
+                    ) : (
+                      day.daySessions.map((s) => {
+                        const coach = coaches.find((c) => c.id === s.coach_id);
+                        const confirmed = getConfirmedCount(s);
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => onSelectSession(s.id)}
+                            className={`w-full text-left p-2.5 rounded-md border transition-colors hover:border-primary ${
+                              s.statut === "Annulée"
+                                ? "border-danger/30 bg-danger-container/20 opacity-65"
+                                : typeAccent[s.type] || "border-outline bg-surface-secondary"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-mono text-label-sm text-on-surface tabular-nums">
+                                {s.heure_debut}–{s.heure_fin}
+                              </span>
+                              <span className="font-label text-label-sm text-on-surface-muted tabular-nums">
+                                {confirmed}/{s.capacite_max}
+                              </span>
+                            </div>
+                            <p className="mt-1 font-label text-label-md text-on-surface font-semibold leading-snug">
+                              {s.nom}
+                            </p>
+                            <p className="mt-0.5 font-body text-label-sm text-on-surface-muted truncate">
+                              {coach ? `${coach.prenom} ${coach.nom}` : "Coach"} · {s.type}
+                            </p>
+                            {s.statut === "Annulée" && (
+                              <span className="inline-block mt-1 text-label-sm text-on-danger-container font-semibold">Annulée</span>
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 10. MAIN SESSIONS PAGE
+    // =========================================================================
+    function SessionsPage() {
+      const [sessions, setSessions] = useState(() => safeLoad(SESSIONS_KEY, INITIAL_SESSIONS));
+      const [coaches] = useState(() => safeLoad(COACHES_KEY, FALLBACK_COACHES));
+      const [members] = useState(() => safeLoad(MEMBERS_KEY, FALLBACK_MEMBERS));
+
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [activeNav, setActiveNav] = useState("sessions");
+      const [viewMode, setViewMode] = useState("list"); // "list" | "calendar"
+      const [weekStart, setWeekStart] = useState(() => getMondayOfWeek(TODAY_ISO));
+
+      // Filters & pagination
+      const [search, setSearch] = useState("");
+      const [typeFilter, setTypeFilter] = useState("Tous");
+      const [coachFilter, setCoachFilter] = useState("Tous");
+      const [dateFilter, setDateFilter] = useState("");
+      const [statusFilter, setStatusFilter] = useState("Tous");
+      const [page, setPage] = useState(1);
+      const perPage = 5;
+
+      // Details & modals
+      const [selectedSessionId, setSelectedSessionId] = useState(null);
+      const [formModal, setFormModal] = useState({ open: false, mode: "add", session: null });
+      const [cancelTarget, setCancelTarget] = useState(null);
+
+      // Toast
+      const [toast, setToast] = useState(null);
+      const showToast = (msg, type = "success") => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      useEffect(() => {
+        safeSave(SESSIONS_KEY, sessions);
+      }, [sessions]);
+
+      const selectedSession = useMemo(
+        () => sessions.find((s) => s.id === selectedSessionId) || null,
+        [sessions, selectedSessionId]
+      );
+
+      const filteredSessions = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return sessions.filter((s) => {
+          const coach = coaches.find((c) => c.id === s.coach_id);
+          const coachName = coach ? `${coach.prenom} ${coach.nom}`.toLowerCase() : "";
+          const matchesQ = !q || s.nom.toLowerCase().includes(q) || coachName.includes(q);
+          const matchesType = typeFilter === "Tous" || s.type === typeFilter;
+          const matchesCoach = coachFilter === "Tous" || String(s.coach_id) === String(coachFilter);
+          const matchesDate = !dateFilter || s.date === dateFilter;
+          const matchesStatus = statusFilter === "Tous" || s.statut === statusFilter;
+          return matchesQ && matchesType && matchesCoach && matchesDate && matchesStatus;
+        });
+      }, [sessions, coaches, search, typeFilter, coachFilter, dateFilter, statusFilter]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredSessions.length / perPage));
+      const safePage = Math.min(page, totalPages);
+      const paginatedSessions = filteredSessions.slice((safePage - 1) * perPage, safePage * perPage);
+
+      useEffect(() => {
+        setPage(1);
+      }, [search, typeFilter, coachFilter, dateFilter, statusFilter]);
+
+      // Handlers
+      const handleSaveSession = (data) => {
+        if (formModal.mode === "edit" && formModal.session) {
+          setSessions((prev) =>
+            prev.map((s) => (s.id === formModal.session.id ? { ...s, ...data } : s))
+          );
+          showToast(`Séance "${data.nom}" mise à jour.`);
+        } else {
+          const nextId = sessions.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+          const created = {
+            id: nextId,
+            ...data,
+            statut: "Planifiée",
+            reservations: []
+          };
+          setSessions((prev) => [created, ...prev]);
+          showToast(`Séance "${data.nom}" créée avec succès.`);
+        }
+        setFormModal({ open: false, mode: "add", session: null });
+      };
+
+      const handleConfirmCancel = (session) => {
+        setSessions((prev) =>
+          prev.map((s) => (s.id === session.id ? { ...s, statut: "Annulée" } : s))
+        );
+        setCancelTarget(null);
+        showToast(`Séance "${session.nom}" annulée. Réservations conservées.`);
+      };
+
+      const handleAddReservation = (sessionId, memberId) => {
+        const member = members.find((m) => String(m.id) === String(memberId));
+        if (!member) return;
+
+        setSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== sessionId) return s;
+            const confirmed = getConfirmedCount(s);
+            if (confirmed >= s.capacite_max) {
+              showToast("Capacité maximale atteinte.", "error");
+              return s;
+            }
+            const alreadyActive = (s.reservations || []).some(
+              (r) => String(r.membre_id) === String(member.id) && r.statut === "Confirmée"
+            );
+            if (alreadyActive) {
+              showToast(`${member.firstName} ${member.lastName} est déjà inscrit(e).`, "error");
+              return s;
+            }
+            const newRes = {
+              id: Date.now(),
+              membre_id: member.id,
+              membre_nom: `${member.firstName} ${member.lastName}`,
+              membre_email: member.email,
+              date_reservation: TODAY_ISO,
+              statut: "Confirmée"
+            };
+            showToast(`Réservation confirmée pour ${member.firstName} ${member.lastName}.`);
+            return { ...s, reservations: [newRes, ...(s.reservations || [])] };
+          })
+        );
+      };
+
+      const handleToggleReservationStatus = (sessionId, resId) => {
+        setSessions((prev) =>
+          prev.map((s) => {
+            if (s.id !== sessionId) return s;
+            const target = (s.reservations || []).find((r) => r.id === resId);
+            if (!target) return s;
+            if (target.statut === "Annulée" && getConfirmedCount(s) >= s.capacite_max) {
+              showToast("Capacité maximale atteinte.", "error");
+              return s;
+            }
+            return {
+              ...s,
+              reservations: s.reservations.map((r) =>
+                r.id === resId ? { ...r, statut: r.statut === "Confirmée" ? "Annulée" : "Confirmée" } : r
+              )
+            };
+          })
+        );
+        showToast("Statut de réservation mis à jour.");
+      };
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="flex-1 lg:pl-sidebar-width flex flex-col min-w-0 min-h-screen">
+            <Topbar
+              onOpenMobile={() => setMobileOpen(true)}
+              globalSearch={search}
+              onGlobalSearchChange={setSearch}
+              onNotificationClick={() => showToast("Planning des séances à jour.")}
+              unreadCount={3}
+              breadcrumbTail={selectedSession ? `Séances / ${selectedSession.nom}` : "Séances"}
+              pageTitle={selectedSession ? "Détails de la séance" : "Gestion des séances"}
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-lg space-y-gutter-lg max-w-[1440px] w-full mx-auto">
+              {selectedSession ? (
+                <SessionDetailsView
+                  session={selectedSession}
+                  coach={coaches.find((c) => c.id === selectedSession.coach_id)}
+                  members={members}
+                  onBack={() => setSelectedSessionId(null)}
+                  onEdit={(s) => setFormModal({ open: true, mode: "edit", session: s })}
+                  onCancelSession={(s) => setCancelTarget(s)}
+                  onAddReservation={handleAddReservation}
+                  onToggleReservationStatus={handleToggleReservationStatus}
+                />
+              ) : (
+                <>
+                  {/* Header + View Switcher */}
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md gm-reveal">
+                    <div>
+                      <h2 className="font-headline text-headline-lg text-on-surface">Gestion des séances</h2>
+                      <p className="font-body text-body-md text-on-surface-muted">
+                        Planifiez vos cours collectifs, affectez les coachs disponibles et suivez les réservations.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-gutter-sm">
+                      <div className="inline-flex rounded-md bg-surface-card border border-outline p-1">
+                        <button
+                          type="button"
+                          onClick={() => setViewMode("list")}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors ${
+                            viewMode === "list"
+                              ? "bg-primary-deep text-on-primary-deep font-semibold"
+                              : "text-on-surface-muted hover:text-on-surface"
+                          }`}
+                        >
+                          <Icon name="List" className="w-4 h-4" />
+                          <span>Liste</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setViewMode("calendar")}
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors ${
+                            viewMode === "calendar"
+                              ? "bg-primary-deep text-on-primary-deep font-semibold"
+                              : "text-on-surface-muted hover:text-on-surface"
+                          }`}
+                        >
+                          <Icon name="CalendarRange" className="w-4 h-4" />
+                          <span>Planning hebdo</span>
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setFormModal({ open: true, mode: "add", session: null })}
+                        className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors"
+                      >
+                        <Icon name="Plus" className="w-4 h-4" />
+                        <span>Créer une séance</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 1. Statistics */}
+                  <SessionStatistics sessions={sessions} />
+
+                  {/* 2. List OR Weekly Calendar */}
+                  {viewMode === "calendar" ? (
+                    <WeeklySchedule
+                      sessions={sessions}
+                      coaches={coaches}
+                      weekStart={weekStart}
+                      onPrevWeek={() => setWeekStart((d) => new Date(addDaysISO(d, -7) + "T00:00:00"))}
+                      onNextWeek={() => setWeekStart((d) => new Date(addDaysISO(d, 7) + "T00:00:00"))}
+                      onCurrentWeek={() => setWeekStart(getMondayOfWeek(TODAY_ISO))}
+                      onSelectSession={(id) => setSelectedSessionId(id)}
+                    />
+                  ) : (
+                    <section className="rounded-lg bg-surface-card border border-outline overflow-hidden gm-reveal gm-delay-2">
+                      {/* Filters Toolbar */}
+                      <div className="p-gutter-lg border-b border-outline flex flex-col xl:flex-row xl:items-center justify-between gap-gutter-md">
+                        <div className="relative flex-1 max-w-sm">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted pointer-events-none">
+                            <Icon name="Search" className="w-4 h-4" />
+                          </span>
+                          <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Rechercher par nom de séance..."
+                            className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary"
+                          />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-gutter-sm">
+                          <select
+                            value={typeFilter}
+                            onChange={(e) => setTypeFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+                          >
+                            <option value="Tous">Tous types</option>
+                            {SESSION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                          </select>
+
+                          <select
+                            value={coachFilter}
+                            onChange={(e) => setCoachFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+                          >
+                            <option value="Tous">Tous coachs</option>
+                            {coaches.map((c) => <option key={c.id} value={c.id}>{c.prenom} {c.nom}</option>)}
+                          </select>
+
+                          <input
+                            type="date"
+                            value={dateFilter}
+                            onChange={(e) => setDateFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface tabular-nums"
+                          />
+
+                          <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+                          >
+                            <option value="Tous">Tous statuts</option>
+                            {SESSION_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                          </select>
+                        </div>
+                      </div>
+
+                      {paginatedSessions.length === 0 ? (
+                        <div className="py-16 text-center space-y-2">
+                          <Icon name="CalendarX" className="w-8 h-8 text-on-surface-muted mx-auto" />
+                          <h3 className="font-headline text-title-md text-on-surface">Aucune séance trouvée</h3>
+                          <p className="font-body text-body-sm text-on-surface-muted">Ajustez vos filtres ou créez une nouvelle séance.</p>
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="border-b border-outline bg-surface-secondary/50 text-on-surface-muted">
+                                <th className="py-3 pl-gutter-md pr-gutter-sm font-label text-label-sm uppercase">Séance</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Type</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Coach</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Date & Heure</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Capacité</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Dispo</th>
+                                <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Statut</th>
+                                <th className="py-3 pl-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-right">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-outline">
+                              {paginatedSessions.map((s) => {
+                                const coach = coaches.find((c) => c.id === s.coach_id);
+                                const confirmed = getConfirmedCount(s);
+                                const remaining = Math.max(0, s.capacite_max - confirmed);
+                                return (
+                                  <tr key={s.id} className="hover:bg-surface-hover/50 transition-colors">
+                                    <td className="py-3.5 pl-gutter-md pr-gutter-sm">
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedSessionId(s.id)}
+                                        className="font-label text-label-md text-on-surface font-semibold hover:text-on-primary-container text-left"
+                                      >
+                                        {s.nom}
+                                      </button>
+                                    </td>
+                                    <td className="py-3.5 px-gutter-sm"><SessionTypeBadge type={s.type} /></td>
+                                    <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+                                      {coach ? `${coach.prenom} ${coach.nom}` : "—"}
+                                    </td>
+                                    <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface tabular-nums whitespace-nowrap">
+                                      <div>{formatDateFr(s.date)}</div>
+                                      <div className="text-label-sm text-on-surface-muted">{s.heure_debut} – {s.heure_fin}</div>
+                                    </td>
+                                    <td className="py-3.5 px-gutter-sm font-mono text-label-md text-on-surface tabular-nums whitespace-nowrap">
+                                      {confirmed} / {s.capacite_max}
+                                    </td>
+                                    <td className="py-3.5 px-gutter-sm font-mono text-label-md tabular-nums whitespace-nowrap">
+                                      <span className={remaining === 0 ? "text-on-danger-container" : "text-on-success-container"}>
+                                        {remaining}
+                                      </span>
+                                    </td>
+                                    <td className="py-3.5 px-gutter-sm"><SessionStatusBadge statut={s.statut} /></td>
+                                    <td className="py-3.5 pl-gutter-sm pr-gutter-md text-right">
+                                      <div className="inline-flex items-center justify-end gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => setSelectedSessionId(s.id)}
+                                          title="Détails & réservations"
+                                          className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-primary-container"
+                                        >
+                                          <Icon name="Users" className="w-4 h-4" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setFormModal({ open: true, mode: "edit", session: s })}
+                                          title="Modifier"
+                                          className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface"
+                                        >
+                                          <Icon name="Pencil" className="w-4 h-4" />
+                                        </button>
+                                        {s.statut !== "Annulée" && (
+                                          <button
+                                            type="button"
+                                            onClick={() => setCancelTarget(s)}
+                                            title="Annuler la séance"
+                                            className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container"
+                                          >
+                                            <Icon name="Ban" className="w-4 h-4" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
+                      <div className="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                        <p className="font-label text-label-sm text-on-surface-muted tabular-nums">
+                          Affichage de {filteredSessions.length === 0 ? 0 : (safePage - 1) * perPage + 1} à{" "}
+                          {Math.min(safePage * perPage, filteredSessions.length)} sur {filteredSessions.length} séance(s)
+                        </p>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={safePage <= 1}
+                            onClick={() => setPage((p) => Math.max(1, p - 1))}
+                            className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40"
+                          >
+                            Précédent
+                          </button>
+                          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
+                            <button
+                              key={p}
+                              type="button"
+                              onClick={() => setPage(p)}
+                              className={`w-8 h-8 rounded font-label text-label-sm tabular-nums ${
+                                p === safePage
+                                  ? "bg-primary-deep text-on-primary-deep font-semibold"
+                                  : "bg-surface-secondary border border-outline text-on-surface-muted"
+                              }`}
+                            >
+                              {p}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            disabled={safePage >= totalPages}
+                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                            className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40"
+                          >
+                            Suivant
+                          </button>
+                        </div>
+                      </div>
+                    </section>
+                  )}
+                </>
+              )}
+            </main>
+          </div>
+
+          <SessionFormModal
+            open={formModal.open}
+            mode={formModal.mode}
+            initialSession={formModal.session}
+            coaches={coaches}
+            allSessions={sessions}
+            onClose={() => setFormModal({ open: false, mode: "add", session: null })}
+            onSave={handleSaveSession}
+          />
+
+          <CancelSessionModal
+            session={cancelTarget}
+            onCancel={() => setCancelTarget(null)}
+            onConfirm={handleConfirmCancel}
+          />
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md border shadow-lg ${
+                toast.type === "error"
+                  ? "bg-danger-container text-on-danger-container border-danger/40"
+                  : "bg-success-container text-on-success-container border-success/40"
+              }`}
+            >
+              <Icon name={toast.type === "error" ? "AlertCircle" : "CheckCircle2"} className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast.msg}</span>
+            </div>
+          )}
+
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 11. DESIGNED CUSTOM CURSOR (Matches Modules 1–4)
+    // =========================================================================
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, label, [role='button'], tr")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "3px",
+              backgroundColor: "#8B5CF6",
+              border: "1.5px solid #F8FAFC",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.8)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<SessionsPage />);
+  </script>
+
+
+</body></html>

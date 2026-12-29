@@ -1,0 +1,2031 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Gestion des coachs</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.18s; }
+    .gm-delay-2 { animation-delay: 0.45s; }
+    .gm-delay-3 { animation-delay: 0.72s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. CONSTANTS, DEMO DATA & STORAGE SERVICE
+    // =========================================================================
+    const STORAGE_KEY = "gymmanager_coaches_v1";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const SPECIALTIES = ["Musculation", "Fitness", "Yoga", "Cardio"];
+    const DAYS_OF_WEEK = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+
+    const INITIAL_COACHES = [
+      {
+        id: 1,
+        code: "COA-101",
+        nom: "Berrada",
+        prenom: "Tariq",
+        email: "tariq.berrada@gymmanager.ma",
+        telephone: "+212 6 61 24 88 10",
+        photo: "",
+        specialite: "Musculation",
+        experience: 8,
+        description: "Coach certifié en force athlétique et hypertrophie musculaire. Accompagnement personnalisé pour prise de masse et préparation physique.",
+        disponibilites: [
+          { id: 101, jour: "Lundi", heure_debut: "08:00", heure_fin: "13:00", disponible: true },
+          { id: 102, jour: "Lundi", heure_debut: "16:00", heure_fin: "20:00", disponible: true },
+          { id: 103, jour: "Mardi", heure_debut: "09:00", heure_fin: "14:00", disponible: true },
+          { id: 104, jour: "Mercredi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 105, jour: "Jeudi", heure_debut: "15:00", heure_fin: "20:00", disponible: true },
+          { id: 106, jour: "Vendredi", heure_debut: "09:00", heure_fin: "13:00", disponible: true },
+          { id: 107, jour: "Samedi", heure_debut: "10:00", heure_fin: "14:00", disponible: false }
+        ]
+      },
+      {
+        id: 2,
+        code: "COA-102",
+        nom: "Chraibi",
+        prenom: "Nadia",
+        email: "nadia.chraibi@gymmanager.ma",
+        telephone: "+212 6 64 55 12 39",
+        photo: "",
+        specialite: "Yoga",
+        experience: 6,
+        description: "Instructrice Vinyasa & Hatha Yoga. Travail sur la mobilité articulaire, la posture, la respiration et la récupération active.",
+        disponibilites: [
+          { id: 201, jour: "Lundi", heure_debut: "09:30", heure_fin: "12:30", disponible: true },
+          { id: 202, jour: "Mardi", heure_debut: "17:30", heure_fin: "20:30", disponible: true },
+          { id: 203, jour: "Jeudi", heure_debut: "09:30", heure_fin: "12:30", disponible: true },
+          { id: 204, jour: "Samedi", heure_debut: "09:00", heure_fin: "13:00", disponible: true },
+          { id: 205, jour: "Dimanche", heure_debut: "10:00", heure_fin: "12:00", disponible: true }
+        ]
+      },
+      {
+        id: 3,
+        code: "COA-103",
+        nom: "El Amrani",
+        prenom: "Sami",
+        email: "sami.elamrani@gymmanager.ma",
+        telephone: "+212 6 70 91 44 02",
+        photo: "",
+        specialite: "Cardio",
+        experience: 5,
+        description: "Spécialiste HIIT, endurance cardiovasculaire et perte de poids. Séances collectives haute intensité et suivi métabolique.",
+        disponibilites: [
+          { id: 301, jour: "Lundi", heure_debut: "17:00", heure_fin: "21:00", disponible: true },
+          { id: 302, jour: "Mercredi", heure_debut: "17:00", heure_fin: "21:00", disponible: true },
+          { id: 303, jour: "Vendredi", heure_debut: "17:00", heure_fin: "20:30", disponible: true },
+          { id: 304, jour: "Samedi", heure_debut: "14:00", heure_fin: "18:00", disponible: true }
+        ]
+      },
+      {
+        id: 4,
+        code: "COA-104",
+        nom: "Bennani",
+        prenom: "Lina",
+        email: "lina.bennani@gymmanager.ma",
+        telephone: "+212 6 62 38 70 15",
+        photo: "",
+        specialite: "Fitness",
+        experience: 7,
+        description: "Coach Fitness & Cross-Training. Programmes fonctionnels adaptés à tous niveaux pour tonification et condition physique globale.",
+        disponibilites: [
+          { id: 401, jour: "Mardi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 402, jour: "Mercredi", heure_debut: "14:00", heure_fin: "19:00", disponible: true },
+          { id: 403, jour: "Jeudi", heure_debut: "08:00", heure_fin: "12:00", disponible: true },
+          { id: 404, jour: "Vendredi", heure_debut: "15:00", heure_fin: "19:00", disponible: true }
+        ]
+      },
+      {
+        id: 5,
+        code: "COA-105",
+        nom: "Ouali",
+        prenom: "Hamza",
+        email: "hamza.ouali@gymmanager.ma",
+        telephone: "+212 6 58 19 63 84",
+        photo: "",
+        specialite: "Musculation",
+        experience: 10,
+        description: "Préparateur physique diplômé d'État. Réathlétisation, biomécanique des mouvements polyarticulaires et suivi compétition.",
+        disponibilites: [
+          { id: 501, jour: "Lundi", heure_debut: "09:00", heure_fin: "13:00", disponible: false },
+          { id: 502, jour: "Mardi", heure_debut: "09:00", heure_fin: "13:00", disponible: false },
+          { id: 503, jour: "Jeudi", heure_debut: "14:00", heure_fin: "18:00", disponible: false }
+        ]
+      },
+      {
+        id: 6,
+        code: "COA-106",
+        nom: "Kabbaj",
+        prenom: "Sofia",
+        email: "sofia.kabbaj@gymmanager.ma",
+        telephone: "+212 6 66 74 20 51",
+        photo: "",
+        specialite: "Fitness",
+        experience: 4,
+        description: "Animation de cours collectifs Body Sculpt, Step et renforcement musculaire ciblé.",
+        disponibilites: [
+          { id: 601, jour: "Lundi", heure_debut: "18:00", heure_fin: "21:00", disponible: true },
+          { id: 602, jour: "Mercredi", heure_debut: "18:00", heure_fin: "21:00", disponible: true },
+          { id: 603, jour: "Samedi", heure_debut: "10:00", heure_fin: "13:00", disponible: true }
+        ]
+      },
+      {
+        id: 7,
+        code: "COA-107",
+        nom: "Tazi",
+        prenom: "Mehdi",
+        email: "mehdi.tazi@gymmanager.ma",
+        telephone: "+212 6 69 03 45 92",
+        photo: "",
+        specialite: "Cardio",
+        experience: 3,
+        description: "Coach RPM, indoor cycling et préparation semi-marathon.",
+        disponibilites: [
+          { id: 701, jour: "Mardi", heure_debut: "18:00", heure_fin: "21:00", disponible: false },
+          { id: 702, jour: "Vendredi", heure_debut: "18:00", heure_fin: "20:00", disponible: false }
+        ]
+      }
+    ];
+
+    function loadCoachesFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return INITIAL_COACHES;
+    }
+
+    function saveCoachesToStorage(list) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function isCoachAvailable(coach) {
+      if (!coach || !Array.isArray(coach.disponibilites)) return false;
+      return coach.disponibilites.some((d) => Boolean(d.disponible));
+    }
+
+    function getInitials(prenom, nom) {
+      return `${(prenom || "").charAt(0)}${(nom || "").charAt(0)}`.toUpperCase() || "CO";
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Identical to Modules 1, 2 & 3)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tracking-tight">
+                      GymManager
+                    </span>
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                      Admin SaaS
+                    </span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Fermer le menu"
+                  className="lg:hidden p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span data-design-text-token="label-lg">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold shrink-0">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface truncate">
+                    {SHARED_SHELL.admin.name}
+                  </p>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted truncate">
+                    {SHARED_SHELL.admin.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span data-design-text-token="label-md">Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, globalSearch, onGlobalSearchChange, onNotificationClick, unreadCount, breadcrumbTail, pageTitle }) {
+      const formattedDate = "Lundi 28 déc. 2026";
+
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-gutter-xs text-on-surface-muted">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm">Home</span>
+                <span aria-hidden="true">/</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">{breadcrumbTail}</span>
+              </div>
+              <h1 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface truncate">
+                {pageTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                placeholder="Rechercher un coach, spécialité..."
+                aria-label="Rechercher un coach"
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-secondary border border-outline text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+              <span data-design-text-token="label-md" className="font-label text-label-md tabular-nums">
+                {formattedDate}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onNotificationClick}
+              aria-label="Notifications"
+              className="relative w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover flex items-center justify-center transition-colors duration-state-change"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+              )}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline">
+              <div className="w-9 h-9 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-md font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden lg:block leading-tight">
+                <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                  {SHARED_SHELL.admin.name}
+                </p>
+                <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                  Admin
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. STATUS & SPECIALTY BADGES
+    // =========================================================================
+    function CoachStatusBadge({ available }) {
+      const tone = available
+        ? "bg-success-container text-on-success-container border-success/30"
+        : "bg-danger-container text-on-danger-container border-danger/30";
+      const dot = available ? "bg-success" : "bg-danger";
+      return (
+        <span
+          data-design-text-token="label-sm"
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-label text-label-sm whitespace-nowrap ${tone}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
+          {available ? "Disponible" : "Indisponible"}
+        </span>
+      );
+    }
+
+    function SpecialtyBadge({ specialite }) {
+      const map = {
+        Musculation: "bg-primary-container text-on-primary-container border-primary/30",
+        Fitness: "bg-info-container text-on-info-container border-info/30",
+        Yoga: "bg-success-container text-on-success-container border-success/30",
+        Cardio: "bg-warning-container text-on-warning-container border-warning/30"
+      };
+      return (
+        <span
+          data-design-text-token="label-sm"
+          className={`inline-flex items-center px-2.5 py-1 rounded border font-label text-label-sm whitespace-nowrap ${
+            map[specialite] || "bg-surface-secondary text-on-surface-muted border-outline"
+          }`}
+        >
+          {specialite}
+        </span>
+      );
+    }
+
+    function CoachAvatar({ coach, size = "md" }) {
+      const sizeCls = size === "lg" ? "w-16 h-16 text-title-lg" : "w-10 h-10 text-label-md";
+      if (coach.photo) {
+        return (
+          <img
+            src={coach.photo}
+            alt={`${coach.prenom} ${coach.nom}`}
+            className={`${sizeCls} rounded-full object-cover border border-outline shrink-0`}
+          />
+        );
+      }
+      return (
+        <div
+          className={`${sizeCls} rounded-full bg-primary-container text-on-primary-container border border-primary/30 flex items-center justify-center font-label font-semibold shrink-0`}
+        >
+          {getInitials(coach.prenom, coach.nom)}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 5. COACH STATISTICS (4 KPI CARDS)
+    // =========================================================================
+    function CoachStatistics({ coaches }) {
+      const stats = useMemo(() => {
+        const total = coaches.length;
+        const available = coaches.filter((c) => isCoachAvailable(c)).length;
+        const unavailable = total - available;
+        const specialtiesCount = new Set(coaches.map((c) => c.specialite).filter(Boolean)).size;
+        return { total, available, unavailable, specialtiesCount };
+      }, [coaches]);
+
+      const cards = [
+        {
+          id: "total",
+          label: "Total des coachs",
+          value: String(stats.total),
+          icon: "Award",
+          iconBox: "bg-primary-container text-on-primary-container border-primary/25",
+          trend: "Équipe active enregistrée",
+          trendTone: "text-on-surface-muted"
+        },
+        {
+          id: "available",
+          label: "Coachs disponibles",
+          value: String(stats.available),
+          icon: "UserCheck",
+          iconBox: "bg-success-container text-on-success-container border-success/25",
+          trend: `${stats.total ? Math.round((stats.available / stats.total) * 100) : 0}% de l'équipe`,
+          trendTone: "text-on-success-container"
+        },
+        {
+          id: "unavailable",
+          label: "Coachs indisponibles",
+          value: String(stats.unavailable),
+          icon: "UserX",
+          iconBox: "bg-danger-container text-on-danger-container border-danger/25",
+          trend: "Aucun créneau actif",
+          trendTone: "text-on-danger-container"
+        },
+        {
+          id: "specialties",
+          label: "Spécialités couvertes",
+          value: String(stats.specialtiesCount),
+          icon: "Dumbbell",
+          iconBox: "bg-info-container text-on-info-container border-info/25",
+          trend: "Musculation, Fitness, Yoga, Cardio",
+          trendTone: "text-on-info-container"
+        }
+      ];
+
+      return (
+        <section aria-label="Statistiques des coachs" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md gm-reveal gm-delay-1">
+          {cards.map((card) => (
+            <div
+              key={card.id}
+              data-component-type="kpi-card"
+              className="rounded-lg bg-surface-card border border-outline p-gutter-lg hover:border-outline-strong transition-colors duration-state-change"
+            >
+              <div className="flex items-start justify-between gap-gutter-md">
+                <div className="space-y-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface-muted">
+                    {card.label}
+                  </p>
+                  <p data-design-text-token="display-sm" className="font-headline text-display-sm text-on-surface tabular-nums">
+                    {card.value}
+                  </p>
+                </div>
+                <div className={`w-11 h-11 rounded-md border flex items-center justify-center shrink-0 ${card.iconBox}`}>
+                  <Icon name={card.icon} className="w-5 h-5" />
+                </div>
+              </div>
+              <div className="mt-gutter-md pt-gutter-sm border-t border-outline flex items-center justify-between">
+                <span data-design-text-token="label-sm" className={`font-label text-label-sm ${card.trendTone}`}>
+                  {card.trend}
+                </span>
+              </div>
+            </div>
+          ))}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 6. COACH FORM MODAL (ADD / EDIT)
+    // =========================================================================
+    function CoachFormModal({ open, mode, initialCoach, onClose, onSave }) {
+      const [form, setForm] = useState({
+        nom: "",
+        prenom: "",
+        email: "",
+        telephone: "",
+        photo: "",
+        specialite: "Musculation",
+        experience: "3",
+        description: ""
+      });
+      const [errors, setErrors] = useState({});
+
+      useEffect(() => {
+        if (!open) return;
+        if (mode === "edit" && initialCoach) {
+          setForm({
+            nom: initialCoach.nom || "",
+            prenom: initialCoach.prenom || "",
+            email: initialCoach.email || "",
+            telephone: initialCoach.telephone || "",
+            photo: initialCoach.photo || "",
+            specialite: initialCoach.specialite || "Musculation",
+            experience: String(initialCoach.experience ?? 0),
+            description: initialCoach.description || ""
+          });
+        } else {
+          setForm({
+            nom: "",
+            prenom: "",
+            email: "",
+            telephone: "",
+            photo: "",
+            specialite: "Musculation",
+            experience: "3",
+            description: ""
+          });
+        }
+        setErrors({});
+      }, [open, mode, initialCoach]);
+
+      if (!open) return null;
+
+      const handlePhotoUpload = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          setErrors((prev) => ({ ...prev, photo: "L'image ne doit pas dépasser 2 Mo." }));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          setForm((prev) => ({ ...prev, photo: String(reader.result || "") }));
+          setErrors((prev) => ({ ...prev, photo: undefined }));
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const validate = () => {
+        const next = {};
+        if (!form.prenom.trim()) next.prenom = "Le prénom est obligatoire.";
+        if (!form.nom.trim()) next.nom = "Le nom est obligatoire.";
+        if (!form.email.trim()) {
+          next.email = "L'email est obligatoire.";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+          next.email = "Format d'email invalide.";
+        }
+        if (!form.telephone.trim()) next.telephone = "Le numéro de téléphone est obligatoire.";
+        if (!SPECIALTIES.includes(form.specialite)) next.specialite = "Sélectionnez une spécialité.";
+        const expNum = Number(form.experience);
+        if (form.experience === "" || isNaN(expNum) || expNum < 0 || expNum > 50) {
+          next.experience = "Indiquez un nombre d'années valide (0 à 50).";
+        }
+        if (!form.description.trim()) next.description = "La description est obligatoire.";
+        setErrors(next);
+        return Object.keys(next).length === 0;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        onSave({
+          ...form,
+          nom: form.nom.trim(),
+          prenom: form.prenom.trim(),
+          email: form.email.trim(),
+          telephone: form.telephone.trim(),
+          experience: Number(form.experience),
+          description: form.description.trim()
+        });
+      };
+
+      return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="coach-form-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto"
+        >
+          <div className="w-full max-w-2xl rounded-lg bg-surface-card border border-outline-strong shadow-2xl my-auto">
+            <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline">
+              <div>
+                <h2 id="coach-form-title" data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                  {mode === "edit" ? "Modifier le coach" : "Ajouter un coach"}
+                </h2>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  {mode === "edit"
+                    ? "Mettez à jour les informations personnelles et la spécialité du coach."
+                    : "Renseignez les informations du nouveau coach pour l'intégrer à l'équipe."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer la fenêtre"
+                className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+              >
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              {/* Photo de profil */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-gutter-md p-gutter-md rounded-md bg-surface-secondary border border-outline">
+                {form.photo ? (
+                  <img
+                    src={form.photo}
+                    alt="Aperçu du coach"
+                    className="w-16 h-16 rounded-full object-cover border border-outline shrink-0"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-primary-container text-on-primary-container border border-primary/30 flex items-center justify-center font-label text-title-md font-semibold shrink-0">
+                    {getInitials(form.prenom, form.nom)}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0 space-y-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                    Photo de profil
+                  </p>
+                  <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                    PNG, JPG ou WebP (max. 2 Mo).
+                  </p>
+                  <div className="flex flex-wrap items-center gap-gutter-sm pt-1">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-sm cursor-pointer">
+                      <Icon name="Upload" className="w-3.5 h-3.5" />
+                      <span>Choisir une photo</span>
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                    </label>
+                    {form.photo && (
+                      <button
+                        type="button"
+                        onClick={() => setForm((p) => ({ ...p, photo: "" }))}
+                        className="px-3 py-1.5 rounded text-on-danger-container hover:bg-danger-container font-label text-label-sm"
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </div>
+                  {errors.photo && <p className="text-label-sm text-on-danger-container">{errors.photo}</p>}
+                </div>
+              </div>
+
+              {/* Nom & Prénom */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Prénom <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.prenom}
+                    onChange={(e) => setForm({ ...form, prenom: e.target.value })}
+                    placeholder="Ex. Tariq"
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {errors.prenom && <p className="mt-1 text-label-sm text-on-danger-container">{errors.prenom}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Nom <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={form.nom}
+                    onChange={(e) => setForm({ ...form, nom: e.target.value })}
+                    placeholder="Ex. Berrada"
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {errors.nom && <p className="mt-1 text-label-sm text-on-danger-container">{errors.nom}</p>}
+                </div>
+              </div>
+
+              {/* Email & Téléphone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Email <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="coach@gymmanager.ma"
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {errors.email && <p className="mt-1 text-label-sm text-on-danger-container">{errors.email}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Téléphone <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    value={form.telephone}
+                    onChange={(e) => setForm({ ...form, telephone: e.target.value })}
+                    placeholder="+212 6 61 00 00 00"
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {errors.telephone && <p className="mt-1 text-label-sm text-on-danger-container">{errors.telephone}</p>}
+                </div>
+              </div>
+
+              {/* Spécialité & Expérience */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Spécialité <span className="text-danger">*</span>
+                  </label>
+                  <select
+                    value={form.specialite}
+                    onChange={(e) => setForm({ ...form, specialite: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  >
+                    {SPECIALTIES.map((sp) => (
+                      <option key={sp} value={sp}>{sp}</option>
+                    ))}
+                  </select>
+                  {errors.specialite && <p className="mt-1 text-label-sm text-on-danger-container">{errors.specialite}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">
+                    Années d'expérience <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="50"
+                    value={form.experience}
+                    onChange={(e) => setForm({ ...form, experience: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  />
+                  {errors.experience && <p className="mt-1 text-label-sm text-on-danger-container">{errors.experience}</p>}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">
+                  Description <span className="text-danger">*</span>
+                </label>
+                <textarea
+                  rows="3"
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="Parcours, certifications, approche de coaching..."
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                />
+                {errors.description && <p className="mt-1 text-label-sm text-on-danger-container">{errors.description}</p>}
+              </div>
+
+              <div className="pt-gutter-sm border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors"
+                >
+                  <Icon name="Check" className="w-4 h-4" />
+                  <span>{mode === "edit" ? "Enregistrer les modifications" : "Créer le coach"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. DELETE CONFIRMATION MODAL
+    // =========================================================================
+    function DeleteConfirmationModal({ coach, onCancel, onConfirm }) {
+      if (!coach) return null;
+
+      return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-coach-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80"
+        >
+          <div className="w-full max-w-md rounded-lg bg-surface-card border border-outline-strong p-gutter-lg shadow-2xl space-y-gutter-md">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-11 h-11 rounded-md bg-danger-container text-on-danger-container border border-danger/30 flex items-center justify-center shrink-0">
+                <Icon name="AlertTriangle" className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 id="delete-coach-title" data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                  Êtes-vous sûr de vouloir supprimer ce coach ?
+                </h2>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  Le profil de <strong className="text-on-surface">{coach.prenom} {coach.nom}</strong> et toutes ses disponibilités hebdomadaires seront définitivement supprimés.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-gutter-sm border-t border-outline flex items-center justify-end gap-gutter-sm">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md transition-colors"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => onConfirm(coach)}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-danger hover:bg-danger/90 text-on-primary-deep font-label text-label-md font-semibold transition-colors"
+              >
+                <Icon name="Trash2" className="w-4 h-4" />
+                <span>Confirmer la suppression</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. AVAILABILITY SLOT FORM MODAL
+    // =========================================================================
+    function AvailabilitySlotModal({ open, mode, initialSlot, defaultDay, onClose, onSave }) {
+      const [jour, setJour] = useState("Lundi");
+      const [heureDebut, setHeureDebut] = useState("09:00");
+      const [heureFin, setHeureFin] = useState("12:00");
+      const [disponible, setDisponible] = useState(true);
+      const [error, setError] = useState("");
+
+      useEffect(() => {
+        if (!open) return;
+        if (mode === "edit" && initialSlot) {
+          setJour(initialSlot.jour);
+          setHeureDebut(initialSlot.heure_debut);
+          setHeureFin(initialSlot.heure_fin);
+          setDisponible(Boolean(initialSlot.disponible));
+        } else {
+          setJour(defaultDay || "Lundi");
+          setHeureDebut("09:00");
+          setHeureFin("12:00");
+          setDisponible(true);
+        }
+        setError("");
+      }, [open, mode, initialSlot, defaultDay]);
+
+      if (!open) return null;
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!heureDebut || !heureFin) {
+          setError("Veuillez renseigner les heures de début et de fin.");
+          return;
+        }
+        if (heureFin <= heureDebut) {
+          setError("L'heure de fin doit être postérieure à l'heure de début.");
+          return;
+        }
+        onSave({
+          jour,
+          heure_debut: heureDebut,
+          heure_fin: heureFin,
+          disponible
+        });
+      };
+
+      return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="slot-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80"
+        >
+          <div className="w-full max-w-md rounded-lg bg-surface-card border border-outline-strong shadow-2xl">
+            <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline">
+              <h2 id="slot-modal-title" data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                {mode === "edit" ? "Modifier la disponibilité" : "Ajouter une disponibilité"}
+              </h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer"
+                className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+              >
+                <Icon name="X" className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Jour de la semaine</label>
+                <select
+                  value={jour}
+                  onChange={(e) => setJour(e.target.value)}
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface focus:outline-none focus:border-primary"
+                >
+                  {DAYS_OF_WEEK.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Heure de début</label>
+                  <input
+                    type="time"
+                    value={heureDebut}
+                    onChange={(e) => setHeureDebut(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Heure de fin</label>
+                  <input
+                    type="time"
+                    value={heureFin}
+                    onChange={(e) => setHeureFin(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Statut</label>
+                <div className="grid grid-cols-2 gap-gutter-sm">
+                  <button
+                    type="button"
+                    onClick={() => setDisponible(true)}
+                    className={`py-2 px-3 rounded-md border font-label text-label-md transition-colors ${
+                      disponible
+                        ? "bg-success-container text-on-success-container border-success/40 font-semibold"
+                        : "bg-surface-secondary text-on-surface-muted border-outline hover:text-on-surface"
+                    }`}
+                  >
+                    Disponible
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDisponible(false)}
+                    className={`py-2 px-3 rounded-md border font-label text-label-md transition-colors ${
+                      !disponible
+                        ? "bg-danger-container text-on-danger-container border-danger/40 font-semibold"
+                        : "bg-surface-secondary text-on-surface-muted border-outline hover:text-on-surface"
+                    }`}
+                  >
+                    Indisponible
+                  </button>
+                </div>
+              </div>
+
+              {error && <p className="text-label-sm text-on-danger-container">{error}</p>}
+
+              <div className="pt-gutter-sm border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold"
+                >
+                  {mode === "edit" ? "Mettre à jour" : "Ajouter le créneau"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 9. COACH DETAILS & WEEKLY AVAILABILITY MANAGEMENT VIEW
+    // =========================================================================
+    function CoachDetailsView({
+      coach,
+      onBack,
+      onEditCoach,
+      onDeleteCoach,
+      onAddSlot,
+      onEditSlot,
+      onDeleteSlot,
+      onToggleDayUnavailable
+    }) {
+      const available = isCoachAvailable(coach);
+
+      return (
+        <div className="space-y-gutter-lg gm-reveal">
+          {/* Top contextual bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md w-fit transition-colors"
+            >
+              <Icon name="ArrowLeft" className="w-4 h-4" />
+              <span>Retour à la liste des coachs</span>
+            </button>
+
+            <div className="flex items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={() => onEditCoach(coach)}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md transition-colors"
+              >
+                <Icon name="Pencil" className="w-4 h-4" />
+                <span>Modifier le profil</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteCoach(coach)}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-danger-container border border-danger/30 text-on-danger-container hover:bg-danger/20 font-label text-label-md transition-colors"
+              >
+                <Icon name="Trash2" className="w-4 h-4" />
+                <span>Supprimer</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Coach Profile Header Card */}
+          <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
+              <div className="flex items-start sm:items-center gap-gutter-md">
+                <CoachAvatar coach={coach} size="lg" />
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-gutter-sm">
+                    <h2 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface">
+                      {coach.prenom} {coach.nom}
+                    </h2>
+                    <SpecialtyBadge specialite={coach.specialite} />
+                    <CoachStatusBadge available={available} />
+                  </div>
+                  <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted max-w-2xl text-pretty">
+                    {coach.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-gutter-sm shrink-0 lg:text-right border-t lg:border-t-0 lg:border-l border-outline pt-gutter-md lg:pt-0 lg:pl-gutter-lg">
+                <div className="flex items-center lg:justify-end gap-2 text-body-sm text-on-surface-muted">
+                  <Icon name="Mail" className="w-4 h-4 text-on-primary-container" />
+                  <span>{coach.email}</span>
+                </div>
+                <div className="flex items-center lg:justify-end gap-2 text-body-sm text-on-surface-muted tabular-nums">
+                  <Icon name="Phone" className="w-4 h-4 text-on-primary-container" />
+                  <span>{coach.telephone}</span>
+                </div>
+                <div className="flex items-center lg:justify-end gap-2 text-body-sm text-on-surface tabular-nums">
+                  <Icon name="Briefcase" className="w-4 h-4 text-on-primary-container" />
+                  <span>{coach.experience} ans d'expérience</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Weekly Availability Schedule (CoachAvailability) */}
+          <section className="rounded-lg bg-surface-card border border-outline overflow-hidden">
+            <div className="p-gutter-lg border-b border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div>
+                <h3 data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                  Planning des disponibilités hebdomadaires
+                </h3>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  Gérez les créneaux horaires par jour de la semaine ou marquez une journée comme indisponible.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onAddSlot("Lundi")}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors shrink-0"
+              >
+                <Icon name="Plus" className="w-4 h-4" />
+                <span>Ajouter une disponibilité</span>
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-outline bg-surface-secondary/60 text-on-surface-muted">
+                    <th className="py-3 px-gutter-lg font-label text-label-sm uppercase tracking-wider">Jour</th>
+                    <th className="py-3 px-gutter-md font-label text-label-sm uppercase tracking-wider">Créneaux horaires</th>
+                    <th className="py-3 px-gutter-md font-label text-label-sm uppercase tracking-wider">Statut du jour</th>
+                    <th className="py-3 px-gutter-lg font-label text-label-sm uppercase tracking-wider text-right">Actions rapides</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {DAYS_OF_WEEK.map((day) => {
+                    const daySlots = (coach.disponibilites || [])
+                      .filter((s) => s.jour === day)
+                      .sort((a, b) => a.heure_debut.localeCompare(b.heure_debut));
+                    const hasAvailableSlot = daySlots.some((s) => s.disponible);
+
+                    return (
+                      <tr key={day} className="hover:bg-surface-hover/40 transition-colors">
+                        <td className="py-4 px-gutter-lg align-top">
+                          <span data-design-text-token="label-lg" className="font-label text-label-lg text-on-surface font-semibold">
+                            {day}
+                          </span>
+                        </td>
+
+                        <td className="py-4 px-gutter-md align-top">
+                          {daySlots.length === 0 ? (
+                            <span className="font-body text-body-sm text-on-surface-muted italic">
+                              Aucun créneau configuré
+                            </span>
+                          ) : (
+                            <div className="flex flex-wrap gap-gutter-sm">
+                              {daySlots.map((slot) => (
+                                <div
+                                  key={slot.id}
+                                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-md border ${
+                                    slot.disponible
+                                      ? "bg-surface-secondary border-outline text-on-surface"
+                                      : "bg-danger-container/40 border-danger/30 text-on-danger-container"
+                                  }`}
+                                >
+                                  <Icon name="Clock" className="w-3.5 h-3.5 text-on-primary-container" />
+                                  <span className="font-mono text-label-md tabular-nums">
+                                    {slot.heure_debut} – {slot.heure_fin}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditSlot(slot)}
+                                    title="Modifier ce créneau"
+                                    className="p-1 rounded hover:bg-surface-hover text-on-surface-muted hover:text-on-surface"
+                                  >
+                                    <Icon name="Pencil" className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteSlot(slot.id)}
+                                    title="Supprimer ce créneau"
+                                    className="p-1 rounded hover:bg-danger-container text-on-surface-muted hover:text-on-danger-container"
+                                  >
+                                    <Icon name="Trash2" className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </td>
+
+                        <td className="py-4 px-gutter-md align-top">
+                          {daySlots.length === 0 ? (
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-secondary border border-outline font-label text-label-sm text-on-surface-muted">
+                              Repos
+                            </span>
+                          ) : (
+                            <CoachStatusBadge available={hasAvailableSlot} />
+                          )}
+                        </td>
+
+                        <td className="py-4 px-gutter-lg align-top text-right">
+                          <div className="inline-flex items-center justify-end gap-gutter-xs">
+                            <button
+                              type="button"
+                              onClick={() => onAddSlot(day)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-sm transition-colors"
+                            >
+                              <Icon name="Plus" className="w-3.5 h-3.5" />
+                              <span>Créneau</span>
+                            </button>
+                            {daySlots.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleDayUnavailable(day, hasAvailableSlot)}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded border font-label text-label-sm transition-colors ${
+                                  hasAvailableSlot
+                                    ? "bg-danger-container/60 border-danger/30 text-on-danger-container hover:bg-danger-container"
+                                    : "bg-success-container/60 border-success/30 text-on-success-container hover:bg-success-container"
+                                }`}
+                              >
+                                <Icon name={hasAvailableSlot ? "Ban" : "CheckCircle2"} className="w-3.5 h-3.5" />
+                                <span>{hasAvailableSlot ? "Marquer indisponible" : "Rendre disponible"}</span>
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 10. MAIN COACHES PAGE
+    // =========================================================================
+    function CoachesPage() {
+      const [coaches, setCoaches] = useState(loadCoachesFromStorage);
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [activeNav, setActiveNav] = useState("coaches");
+
+      // Filters & pagination
+      const [search, setSearch] = useState("");
+      const [specialtyFilter, setSpecialtyFilter] = useState("Toutes");
+      const [availabilityFilter, setAvailabilityFilter] = useState("Tous");
+      const [page, setPage] = useState(1);
+      const perPage = 5;
+
+      // View state: list vs details
+      const [selectedCoachId, setSelectedCoachId] = useState(null);
+
+      // Modals
+      const [formModal, setFormModal] = useState({ open: false, mode: "add", coach: null });
+      const [deleteTarget, setDeleteTarget] = useState(null);
+      const [slotModal, setSlotModal] = useState({ open: false, mode: "add", slot: null, defaultDay: "Lundi" });
+
+      // Toast notifications
+      const [toast, setToast] = useState(null);
+      const showToast = (msg, type = "success") => {
+        setToast({ msg, type });
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      useEffect(() => {
+        saveCoachesToStorage(coaches);
+      }, [coaches]);
+
+      const selectedCoach = useMemo(
+        () => coaches.find((c) => c.id === selectedCoachId) || null,
+        [coaches, selectedCoachId]
+      );
+
+      // Filtered coaches
+      const filteredCoaches = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return coaches.filter((c) => {
+          const fullName = `${c.prenom} ${c.nom}`.toLowerCase();
+          const matchesSearch = !q || fullName.includes(q) || c.email.toLowerCase().includes(q) || c.specialite.toLowerCase().includes(q);
+          const matchesSpec = specialtyFilter === "Toutes" || c.specialite === specialtyFilter;
+          const avail = isCoachAvailable(c);
+          const matchesAvail =
+            availabilityFilter === "Tous" ||
+            (availabilityFilter === "Disponible" && avail) ||
+            (availabilityFilter === "Indisponible" && !avail);
+          return matchesSearch && matchesSpec && matchesAvail;
+        });
+      }, [coaches, search, specialtyFilter, availabilityFilter]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredCoaches.length / perPage));
+      const safePage = Math.min(page, totalPages);
+      const paginatedCoaches = filteredCoaches.slice((safePage - 1) * perPage, safePage * perPage);
+
+      useEffect(() => {
+        setPage(1);
+      }, [search, specialtyFilter, availabilityFilter]);
+
+      // Counts for quick tabs
+      const counts = useMemo(() => {
+        const all = coaches.length;
+        const avail = coaches.filter(isCoachAvailable).length;
+        return { all, avail, unavail: all - avail };
+      }, [coaches]);
+
+      // CRUD Handlers
+      const handleSaveCoach = (data) => {
+        if (formModal.mode === "edit" && formModal.coach) {
+          setCoaches((prev) =>
+            prev.map((c) => (c.id === formModal.coach.id ? { ...c, ...data } : c))
+          );
+          showToast(`Profil de ${data.prenom} ${data.nom} mis à jour.`);
+        } else {
+          const nextId = coaches.reduce((max, c) => Math.max(max, c.id), 0) + 1;
+          const newCoach = {
+            id: nextId,
+            code: `COA-${100 + nextId}`,
+            ...data,
+            disponibilites: [
+              { id: Date.now(), jour: "Lundi", heure_debut: "09:00", heure_fin: "13:00", disponible: true }
+            ]
+          };
+          setCoaches((prev) => [newCoach, ...prev]);
+          showToast(`Coach ${data.prenom} ${data.nom} ajouté avec succès.`);
+        }
+        setFormModal({ open: false, mode: "add", coach: null });
+      };
+
+      const handleConfirmDelete = (coach) => {
+        setCoaches((prev) => prev.filter((c) => c.id !== coach.id));
+        if (selectedCoachId === coach.id) setSelectedCoachId(null);
+        setDeleteTarget(null);
+        showToast(`Coach ${coach.prenom} ${coach.nom} supprimé.`);
+      };
+
+      // Availability Handlers
+      const handleSaveSlot = (slotData) => {
+        if (!selectedCoach) return;
+        setCoaches((prev) =>
+          prev.map((c) => {
+            if (c.id !== selectedCoach.id) return c;
+            const list = c.disponibilites || [];
+            if (slotModal.mode === "edit" && slotModal.slot) {
+              return {
+                ...c,
+                disponibilites: list.map((s) => (s.id === slotModal.slot.id ? { ...s, ...slotData } : s))
+              };
+            }
+            return {
+              ...c,
+              disponibilites: [...list, { id: Date.now(), ...slotData }]
+            };
+          })
+        );
+        setSlotModal({ open: false, mode: "add", slot: null, defaultDay: "Lundi" });
+        showToast(slotModal.mode === "edit" ? "Créneau mis à jour." : "Créneau ajouté au planning.");
+      };
+
+      const handleDeleteSlot = (slotId) => {
+        if (!selectedCoach) return;
+        setCoaches((prev) =>
+          prev.map((c) =>
+            c.id === selectedCoach.id
+              ? { ...c, disponibilites: (c.disponibilites || []).filter((s) => s.id !== slotId) }
+              : c
+          )
+        );
+        showToast("Créneau supprimé.");
+      };
+
+      const handleToggleDayUnavailable = (day, currentlyAvailable) => {
+        if (!selectedCoach) return;
+        setCoaches((prev) =>
+          prev.map((c) =>
+            c.id === selectedCoach.id
+              ? {
+                  ...c,
+                  disponibilites: (c.disponibilites || []).map((s) =>
+                    s.jour === day ? { ...s, disponible: !currentlyAvailable } : s
+                  )
+                }
+              : c
+          )
+        );
+        showToast(
+          currentlyAvailable
+            ? `${day} marqué comme indisponible.`
+            : `${day} réactivé comme disponible.`
+        );
+      };
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="flex-1 lg:pl-sidebar-width flex flex-col min-w-0 min-h-screen">
+            <Topbar
+              onOpenMobile={() => setMobileOpen(true)}
+              globalSearch={search}
+              onGlobalSearchChange={setSearch}
+              onNotificationClick={() => showToast("Planning des coachs synchronisé.")}
+              unreadCount={2}
+              breadcrumbTail={selectedCoach ? `Coachs / ${selectedCoach.prenom} ${selectedCoach.nom}` : "Coachs"}
+              pageTitle={selectedCoach ? "Détails & Disponibilités" : "Gestion des coachs"}
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-lg space-y-gutter-lg max-w-[1440px] w-full mx-auto">
+              {selectedCoach ? (
+                <CoachDetailsView
+                  coach={selectedCoach}
+                  onBack={() => setSelectedCoachId(null)}
+                  onEditCoach={(c) => setFormModal({ open: true, mode: "edit", coach: c })}
+                  onDeleteCoach={(c) => setDeleteTarget(c)}
+                  onAddSlot={(day) => setSlotModal({ open: true, mode: "add", slot: null, defaultDay: day })}
+                  onEditSlot={(slot) => setSlotModal({ open: true, mode: "edit", slot, defaultDay: slot.jour })}
+                  onDeleteSlot={handleDeleteSlot}
+                  onToggleDayUnavailable={handleToggleDayUnavailable}
+                />
+              ) : (
+                <>
+                  {/* Page Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md gm-reveal">
+                    <div>
+                      <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">
+                        Gestion des coachs
+                      </h2>
+                      <p data-design-text-token="body-md" className="font-body text-body-md text-on-surface-muted">
+                        Gérez votre équipe de coachs, leurs spécialités et leurs disponibilités hebdomadaires.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-gutter-sm">
+                      <button
+                        type="button"
+                        onClick={() => showToast(`${filteredCoaches.length} coach(s) prêts pour export.`)}
+                        className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md transition-colors"
+                      >
+                        <Icon name="Download" className="w-4 h-4" />
+                        <span>Exporter</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormModal({ open: true, mode: "add", coach: null })}
+                        className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors"
+                      >
+                        <Icon name="Plus" className="w-4 h-4" />
+                        <span>Ajouter un coach</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 1. Coach Statistics */}
+                  <CoachStatistics coaches={coaches} />
+
+                  {/* 2. Liste des coachs */}
+                  <section className="rounded-lg bg-surface-card border border-outline overflow-hidden gm-reveal gm-delay-2">
+                    {/* Status Tabs */}
+                    <div className="px-gutter-lg pt-gutter-md border-b border-outline flex flex-wrap items-center gap-gutter-md">
+                      {[
+                        { id: "Tous", label: "Tous", count: counts.all, pill: "bg-surface-secondary text-on-surface" },
+                        { id: "Disponible", label: "Disponibles", count: counts.avail, pill: "bg-success-container text-on-success-container" },
+                        { id: "Indisponible", label: "Indisponibles", count: counts.unavail, pill: "bg-danger-container text-on-danger-container" }
+                      ].map((tab) => {
+                        const active = availabilityFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setAvailabilityFilter(tab.id)}
+                            className={`pb-3 border-b-2 inline-flex items-center gap-2 font-label text-label-md transition-colors ${
+                              active
+                                ? "border-primary text-on-surface font-semibold"
+                                : "border-transparent text-on-surface-muted hover:text-on-surface"
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-label-sm tabular-nums ${tab.pill}`}>
+                              {tab.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Filters Toolbar */}
+                    <div className="p-gutter-lg border-b border-outline flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+                      <div className="relative flex-1 max-w-md">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted pointer-events-none">
+                          <Icon name="Search" className="w-4 h-4" />
+                        </span>
+                        <input
+                          type="search"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                          placeholder="Rechercher par nom, email..."
+                          className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <div className="flex items-center gap-2">
+                          <span className="font-label text-label-sm text-on-surface-muted">Spécialité</span>
+                          <select
+                            value={specialtyFilter}
+                            onChange={(e) => setSpecialtyFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface focus:outline-none focus:border-primary"
+                          >
+                            <option value="Toutes">Toutes</option>
+                            {SPECIALTIES.map((sp) => (
+                              <option key={sp} value={sp}>{sp}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="font-label text-label-sm text-on-surface-muted">Statut</span>
+                          <select
+                            value={availabilityFilter}
+                            onChange={(e) => setAvailabilityFilter(e.target.value)}
+                            className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface focus:outline-none focus:border-primary"
+                          >
+                            <option value="Tous">Tous</option>
+                            <option value="Disponible">Disponible</option>
+                            <option value="Indisponible">Indisponible</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Table or Empty State */}
+                    {paginatedCoaches.length === 0 ? (
+                      <div className="py-16 px-gutter-lg text-center space-y-gutter-sm">
+                        <div className="w-12 h-12 rounded-full bg-surface-secondary border border-outline text-on-surface-muted flex items-center justify-center mx-auto">
+                          <Icon name="Users" className="w-6 h-6" />
+                        </div>
+                        <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                          Aucun coach trouvé
+                        </h3>
+                        <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted max-w-md mx-auto">
+                          Aucun coach ne correspond à vos critères de recherche actuels. Réinitialisez les filtres ou ajoutez un nouveau coach.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-outline bg-surface-secondary/50 text-on-surface-muted">
+                              <th className="py-3 pl-gutter-md pr-gutter-sm font-label text-label-sm uppercase tracking-wider">Coach</th>
+                              <th className="py-3 px-gutter-sm font-label text-label-sm uppercase tracking-wider">Email</th>
+                              <th className="py-3 px-gutter-sm font-label text-label-sm uppercase tracking-wider">Téléphone</th>
+                              <th className="py-3 px-gutter-sm font-label text-label-sm uppercase tracking-wider">Spécialité</th>
+                              <th className="py-3 px-gutter-sm font-label text-label-sm uppercase tracking-wider">Expérience</th>
+                              <th className="py-3 px-gutter-sm font-label text-label-sm uppercase tracking-wider">Statut</th>
+                              <th className="py-3 pl-gutter-sm pr-gutter-md font-label text-label-sm uppercase tracking-wider text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-outline">
+                            {paginatedCoaches.map((coach) => {
+                              const available = isCoachAvailable(coach);
+                              return (
+                                <tr
+                                  key={coach.id}
+                                  className="hover:bg-surface-hover/50 transition-colors"
+                                >
+                                  <td className="py-3.5 pl-gutter-md pr-gutter-sm">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedCoachId(coach.id)}
+                                      className="flex items-center gap-gutter-sm text-left group"
+                                    >
+                                      <CoachAvatar coach={coach} />
+                                      <div className="min-w-0">
+                                        <p className="font-label text-label-md text-on-surface font-semibold group-hover:text-on-primary-container transition-colors whitespace-nowrap">
+                                          {coach.prenom} {coach.nom}
+                                        </p>
+                                        <p className="font-mono text-label-sm text-on-surface-muted tabular-nums whitespace-nowrap">
+                                          {coach.code}
+                                        </p>
+                                      </div>
+                                    </button>
+                                  </td>
+                                  <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface-muted">
+                                    {coach.email}
+                                  </td>
+                                  <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">
+                                    {coach.telephone}
+                                  </td>
+                                  <td className="py-3.5 px-gutter-sm">
+                                    <SpecialtyBadge specialite={coach.specialite} />
+                                  </td>
+                                  <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface tabular-nums whitespace-nowrap">
+                                    {coach.experience} ans
+                                  </td>
+                                  <td className="py-3.5 px-gutter-sm">
+                                    <CoachStatusBadge available={available} />
+                                  </td>
+                                  <td className="py-3.5 pl-gutter-sm pr-gutter-md text-right">
+                                    <div className="inline-flex items-center justify-end gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedCoachId(coach.id)}
+                                        title="Disponibilités & détails"
+                                        className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-primary-container hover:border-primary/40 transition-colors"
+                                      >
+                                        <Icon name="CalendarClock" className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setFormModal({ open: true, mode: "edit", coach })}
+                                        title="Modifier le coach"
+                                        className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors"
+                                      >
+                                        <Icon name="Pencil" className="w-4 h-4" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeleteTarget(coach)}
+                                        title="Supprimer le coach"
+                                        className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container transition-colors"
+                                      >
+                                        <Icon name="Trash2" className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {/* Pagination */}
+                    <div className="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                      <p className="font-label text-label-sm text-on-surface-muted tabular-nums">
+                        Affichage de {filteredCoaches.length === 0 ? 0 : (safePage - 1) * perPage + 1} à{" "}
+                        {Math.min(safePage * perPage, filteredCoaches.length)} sur {filteredCoaches.length} coach(s)
+                      </p>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Précédent
+                        </button>
+                        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setPage(p)}
+                            className={`w-8 h-8 rounded font-label text-label-sm tabular-nums ${
+                              p === safePage
+                                ? "bg-primary-deep text-on-primary-deep font-semibold"
+                                : "bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface"
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Suivant
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                </>
+              )}
+            </main>
+          </div>
+
+          <CoachFormModal
+            open={formModal.open}
+            mode={formModal.mode}
+            initialCoach={formModal.coach}
+            onClose={() => setFormModal({ open: false, mode: "add", coach: null })}
+            onSave={handleSaveCoach}
+          />
+
+          <DeleteConfirmationModal
+            coach={deleteTarget}
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={handleConfirmDelete}
+          />
+
+          <AvailabilitySlotModal
+            open={slotModal.open}
+            mode={slotModal.mode}
+            initialSlot={slotModal.slot}
+            defaultDay={slotModal.defaultDay}
+            onClose={() => setSlotModal({ open: false, mode: "add", slot: null, defaultDay: "Lundi" })}
+            onSave={handleSaveSlot}
+          />
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-success-container text-on-success-container border border-success/40 shadow-lg"
+            >
+              <Icon name="CheckCircle2" className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast.msg}</span>
+            </div>
+          )}
+
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 11. DESIGNED CUSTOM CURSOR (Matches Modules 1, 2 & 3)
+    // =========================================================================
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, label, [role='button'], tr")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "3px",
+              backgroundColor: "#8B5CF6",
+              border: "1.5px solid #F8FAFC",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.8)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<CoachesPage />);
+  </script>
+
+
+</body></html>

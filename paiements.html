@@ -1,0 +1,1697 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Gestion des paiements</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.18s; }
+    .gm-delay-2 { animation-delay: 0.45s; }
+    .gm-delay-3 { animation-delay: 0.72s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+
+    /* Print-friendly A4 Invoice Layout */
+    @media print {
+      @page {
+        size: A4;
+        margin: 14mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-sheet {
+        position: static !important;
+        inset: auto !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. MOCK DATA & HELPERS (Frontend Only — No Backend/API)
+    // =========================================================================
+    const PAYMENTS_KEY = "gymmanager_payments_v1";
+    const MEMBERS_KEY = "gymmanager_members_v1";
+    const TODAY_ISO = "2026-12-28";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const SUBSCRIPTION_PLANS = [
+      { name: "Basic", duration: "1 mois", defaultAmount: 200 },
+      { name: "Standard", duration: "3 mois", defaultAmount: 500 },
+      { name: "Premium", duration: "6 mois", defaultAmount: 900 },
+      { name: "VIP", duration: "12 mois", defaultAmount: 1600 }
+    ];
+
+    const PAYMENT_METHODS = ["Espèces", "Carte bancaire", "Virement bancaire"];
+    const PAYMENT_STATUSES = ["Payé", "En attente", "Annulé"];
+
+    const FALLBACK_MEMBERS = [
+      { id: "MEM-1048", firstName: "Youssef", lastName: "Benali", email: "youssef.benali@atlasmail.ma", phone: "+212 6 61 48 92 10", address: "18 Rue Sebta, Casablanca", plan: "Premium" },
+      { id: "MEM-1047", firstName: "Salma", lastName: "El Fassi", email: "salma.elfassi@casanet.ma", phone: "+212 6 63 21 09 45", address: "42 Bd d'Anfa, Casablanca", plan: "VIP" },
+      { id: "MEM-1046", firstName: "Mehdi", lastName: "Tazi", email: "m.tazi@outlook.fr", phone: "+212 6 70 15 33 82", address: "9 Av. Fal Ould Oumeir, Rabat", plan: "Standard" },
+      { id: "MEM-1045", firstName: "Camille", lastName: "Laurent", email: "camille.laurent@gmail.com", phone: "+212 6 55 89 41 20", address: "14 Rue Ibnou Batouta, Marrakech", plan: "Basic" },
+      { id: "MEM-1042", firstName: "Amine", lastName: "Idrissi", email: "amine.idrissi@gmail.com", phone: "+212 6 68 34 55 19", address: "27 Rue de la Liberté, Tanger", plan: "VIP" },
+      { id: "MEM-1040", firstName: "Hamza", lastName: "Alaoui", email: "hamza.alaoui@yahoo.fr", phone: "+212 6 60 44 81 73", address: "5 Bd Zerktouni, Casablanca", plan: "Standard" },
+      { id: "MEM-1039", firstName: "Kenza", lastName: "Chraibi", email: "kenza.chraibi@menara.ma", phone: "+212 6 64 12 67 04", address: "31 Rue Oued Ziz, Rabat", plan: "Premium" },
+      { id: "MEM-1037", firstName: "Imane", lastName: "Benchekroun", email: "imane.benchekroun@gmail.com", phone: "+212 6 66 72 14 38", address: "11 Av. Hassan II, Fès", plan: "Standard" }
+    ];
+
+    const INITIAL_PAYMENTS = [
+      {
+        id: "TRX-2026-0918",
+        invoiceNumber: "FAC-2026-0918",
+        memberId: "MEM-1048",
+        memberName: "Youssef Benali",
+        memberEmail: "youssef.benali@atlasmail.ma",
+        memberPhone: "+212 6 61 48 92 10",
+        memberAddress: "18 Rue Sebta, Casablanca",
+        subscription: "Premium",
+        subscriptionDuration: "6 mois",
+        amount: 900,
+        date: "2026-12-28",
+        method: "Carte bancaire",
+        reference: "CMI-8841209",
+        status: "Payé"
+      },
+      {
+        id: "TRX-2026-0917",
+        invoiceNumber: "FAC-2026-0917",
+        memberId: "MEM-1047",
+        memberName: "Salma El Fassi",
+        memberEmail: "salma.elfassi@casanet.ma",
+        memberPhone: "+212 6 63 21 09 45",
+        memberAddress: "42 Bd d'Anfa, Casablanca",
+        subscription: "VIP",
+        subscriptionDuration: "12 mois",
+        amount: 1600,
+        date: "2026-12-28",
+        method: "Virement bancaire",
+        reference: "VIR-ATW-44901",
+        status: "Payé"
+      },
+      {
+        id: "TRX-2026-0916",
+        invoiceNumber: "FAC-2026-0916",
+        memberId: "MEM-1046",
+        memberName: "Mehdi Tazi",
+        memberEmail: "m.tazi@outlook.fr",
+        memberPhone: "+212 6 70 15 33 82",
+        memberAddress: "9 Av. Fal Ould Oumeir, Rabat",
+        subscription: "Standard",
+        subscriptionDuration: "3 mois",
+        amount: 500,
+        date: "2026-12-27",
+        method: "Virement bancaire",
+        reference: "VIR-BMCE-2218",
+        status: "En attente"
+      },
+      {
+        id: "TRX-2026-0915",
+        invoiceNumber: "FAC-2026-0915",
+        memberId: "MEM-1045",
+        memberName: "Camille Laurent",
+        memberEmail: "camille.laurent@gmail.com",
+        memberPhone: "+212 6 55 89 41 20",
+        memberAddress: "14 Rue Ibnou Batouta, Marrakech",
+        subscription: "Basic",
+        subscriptionDuration: "1 mois",
+        amount: 200,
+        date: "2026-12-26",
+        method: "Espèces",
+        reference: "CAISSE-1226-04",
+        status: "Payé"
+      },
+      {
+        id: "TRX-2026-0914",
+        invoiceNumber: "FAC-2026-0914",
+        memberId: "MEM-1042",
+        memberName: "Amine Idrissi",
+        memberEmail: "amine.idrissi@gmail.com",
+        memberPhone: "+212 6 68 34 55 19",
+        memberAddress: "27 Rue de la Liberté, Tanger",
+        subscription: "VIP",
+        subscriptionDuration: "12 mois",
+        amount: 1600,
+        date: "2026-12-24",
+        method: "Carte bancaire",
+        reference: "CMI-7710394",
+        status: "Payé"
+      },
+      {
+        id: "TRX-2026-0913",
+        invoiceNumber: "FAC-2026-0913",
+        memberId: "MEM-1040",
+        memberName: "Hamza Alaoui",
+        memberEmail: "hamza.alaoui@yahoo.fr",
+        memberPhone: "+212 6 60 44 81 73",
+        memberAddress: "5 Bd Zerktouni, Casablanca",
+        subscription: "Standard",
+        subscriptionDuration: "3 mois",
+        amount: 500,
+        date: "2026-12-21",
+        method: "Carte bancaire",
+        reference: "CMI-6601982",
+        status: "Annulé"
+      },
+      {
+        id: "TRX-2026-0912",
+        invoiceNumber: "FAC-2026-0912",
+        memberId: "MEM-1039",
+        memberName: "Kenza Chraibi",
+        memberEmail: "kenza.chraibi@menara.ma",
+        memberPhone: "+212 6 64 12 67 04",
+        memberAddress: "31 Rue Oued Ziz, Rabat",
+        subscription: "Premium",
+        subscriptionDuration: "6 mois",
+        amount: 900,
+        date: "2026-12-15",
+        method: "Espèces",
+        reference: "CAISSE-1215-09",
+        status: "Payé"
+      },
+      {
+        id: "TRX-2026-0911",
+        invoiceNumber: "FAC-2026-0911",
+        memberId: "MEM-1037",
+        memberName: "Imane Benchekroun",
+        memberEmail: "imane.benchekroun@gmail.com",
+        memberPhone: "+212 6 66 72 14 38",
+        memberAddress: "11 Av. Hassan II, Fès",
+        subscription: "Standard",
+        subscriptionDuration: "3 mois",
+        amount: 500,
+        date: "2026-11-29",
+        method: "Virement bancaire",
+        reference: "VIR-CIH-90341",
+        status: "En attente"
+      }
+    ];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return fallback;
+    }
+
+    function safeSave(key, data) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function formatDateFr(isoDate) {
+      if (!isoDate) return "—";
+      const months = ["janv.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || ""} ${parts[0]}`;
+    }
+
+    function formatAmountDH(val) {
+      return `${Number(val || 0).toLocaleString("fr-FR")} DH`;
+    }
+
+    function isSameWeek(isoDate, refIso) {
+      const d = new Date(isoDate + "T00:00:00");
+      const ref = new Date(refIso + "T00:00:00");
+      const day = ref.getDay();
+      const monday = new Date(ref);
+      monday.setDate(ref.getDate() - day + (day === 0 ? -6 : 1));
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      return d >= monday && d <= sunday;
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Identical to Modules 1–5)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden no-print"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`no-print fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tracking-tight">
+                      GymManager
+                    </span>
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                      Admin SaaS
+                    </span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Fermer le menu"
+                  className="lg:hidden p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span data-design-text-token="label-lg">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold shrink-0">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface truncate">
+                    {SHARED_SHELL.admin.name}
+                  </p>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted truncate">
+                    {SHARED_SHELL.admin.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span data-design-text-token="label-md">Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, globalSearch, onGlobalSearchChange, onNotificationClick, unreadCount }) {
+      const formattedDate = "Lundi 28 déc. 2026";
+
+      return (
+        <header className="no-print sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-gutter-xs text-on-surface-muted">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm">Home</span>
+                <span aria-hidden="true">/</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">Paiements</span>
+              </div>
+              <h1 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface truncate">
+                Gestion des paiements
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                placeholder="ID, membre, référence..."
+                aria-label="Rechercher une transaction"
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-secondary border border-outline text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+              <span data-design-text-token="label-md" className="font-label text-label-md tabular-nums">
+                {formattedDate}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onNotificationClick}
+              aria-label="Notifications"
+              className="relative w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover flex items-center justify-center transition-colors duration-state-change"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary" />
+              )}
+            </button>
+
+            <div className="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline">
+              <div className="w-9 h-9 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-md font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden lg:block leading-tight">
+                <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                  {SHARED_SHELL.admin.name}
+                </p>
+                <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                  Admin
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. PAYMENT STATUS BADGE COMPONENT
+    // =========================================================================
+    function PaymentStatusBadge({ status }) {
+      const map = {
+        Payé: { cls: "bg-success-container text-on-success-container border-success/30", dot: "bg-success" },
+        "En attente": { cls: "bg-warning-container text-on-warning-container border-warning/30", dot: "bg-warning" },
+        Annulé: { cls: "bg-danger-container text-on-danger-container border-danger/30", dot: "bg-danger" }
+      };
+      const cfg = map[status] || { cls: "bg-surface-secondary text-on-surface-muted border-outline", dot: "bg-on-surface-muted" };
+      return (
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-label text-label-sm whitespace-nowrap ${cfg.cls}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} />
+          {status}
+        </span>
+      );
+    }
+
+    function SubscriptionPlanBadge({ plan }) {
+      const map = {
+        Basic: "bg-surface-secondary text-on-surface-muted border-outline-strong",
+        Standard: "bg-info-container text-on-info-container border-info/30",
+        Premium: "bg-primary-container text-on-primary-container border-primary/35",
+        VIP: "bg-warning-container text-on-warning-container border-warning/35"
+      };
+      const cls = map[plan] || "bg-surface-secondary text-on-surface-muted border-outline";
+      return (
+        <span className={`inline-flex items-center px-2.5 py-1 rounded border font-label text-label-sm font-medium whitespace-nowrap ${cls}`}>
+          {plan}
+        </span>
+      );
+    }
+
+    // =========================================================================
+    // 5. PAYMENT STATISTICS COMPONENT (4 KPI CARDS)
+    // =========================================================================
+    function PaymentStatistics({ payments }) {
+      const stats = useMemo(() => {
+        const total = payments.length;
+        const revenue = payments.filter((p) => p.status === "Payé").reduce((acc, p) => acc + Number(p.amount || 0), 0);
+        const pending = payments.filter((p) => p.status === "En attente").length;
+        const cancelled = payments.filter((p) => p.status === "Annulé").length;
+        return { total, revenue, pending, cancelled };
+      }, [payments]);
+
+      const cards = [
+        {
+          id: "total",
+          label: "Total des paiements",
+          value: String(stats.total),
+          icon: "Receipt",
+          iconBox: "bg-primary-container text-on-primary-container border-primary/25",
+          sub: "Transactions enregistrées",
+          subTone: "text-on-surface-muted"
+        },
+        {
+          id: "revenue",
+          label: "Revenus totaux",
+          value: formatAmountDH(stats.revenue),
+          icon: "Wallet",
+          iconBox: "bg-success-container text-on-success-container border-success/25",
+          sub: "Paiements encaissés (Payé)",
+          subTone: "text-on-success-container"
+        },
+        {
+          id: "pending",
+          label: "Paiements en attente",
+          value: String(stats.pending),
+          icon: "Clock",
+          iconBox: "bg-warning-container text-on-warning-container border-warning/25",
+          sub: "Virements ou chèques à valider",
+          subTone: "text-on-warning-container"
+        },
+        {
+          id: "cancelled",
+          label: "Paiements annulés",
+          value: String(stats.cancelled),
+          icon: "XCircle",
+          iconBox: "bg-danger-container text-on-danger-container border-danger/25",
+          sub: "Transactions annulées",
+          subTone: "text-on-danger-container"
+        }
+      ];
+
+      return (
+        <section aria-label="Statistiques des paiements" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md gm-reveal gm-delay-1">
+          {cards.map((c) => (
+            <div key={c.id} className="rounded-lg bg-surface-card border border-outline p-gutter-lg hover:border-outline-strong transition-colors">
+              <div className="flex items-start justify-between gap-gutter-md">
+                <div className="space-y-1">
+                  <p className="font-label text-label-md text-on-surface-muted">{c.label}</p>
+                  <p className="font-headline text-display-sm text-on-surface tabular-nums">{c.value}</p>
+                </div>
+                <div className={`w-11 h-11 rounded-md border flex items-center justify-center shrink-0 ${c.iconBox}`}>
+                  <Icon name={c.icon} className="w-5 h-5" />
+                </div>
+              </div>
+              <div className="mt-gutter-md pt-gutter-sm border-t border-outline">
+                <span className={`font-label text-label-sm ${c.subTone}`}>{c.sub}</span>
+              </div>
+            </div>
+          ))}
+        </section>
+      );
+    }
+
+    // =========================================================================
+    // 6. PAYMENT FILTERS COMPONENT
+    // =========================================================================
+    function PaymentFilters({
+      search,
+      onSearchChange,
+      datePreset,
+      onDatePresetChange,
+      startDate,
+      onStartDateChange,
+      endDate,
+      onEndDateChange,
+      statusFilter,
+      onStatusFilterChange,
+      methodFilter,
+      onMethodFilterChange,
+      onReset
+    }) {
+      return (
+        <div className="p-gutter-lg border-b border-outline space-y-gutter-md">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-gutter-md">
+            <div className="relative flex-1 max-w-md">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Rechercher par membre, ID transaction ou référence..."
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <select
+                value={datePreset}
+                onChange={(e) => onDatePresetChange(e.target.value)}
+                className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+              >
+                <option value="all">Toutes les dates</option>
+                <option value="today">Aujourd'hui</option>
+                <option value="week">Cette semaine</option>
+                <option value="month">Ce mois</option>
+                <option value="custom">Période personnalisée</option>
+              </select>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => onStatusFilterChange(e.target.value)}
+                className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+              >
+                <option value="Tous">Tous statuts</option>
+                {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+              </select>
+
+              <select
+                value={methodFilter}
+                onChange={(e) => onMethodFilterChange(e.target.value)}
+                className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+              >
+                <option value="Tous">Tous modes</option>
+                {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+
+              <button
+                type="button"
+                onClick={onReset}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors"
+              >
+                <Icon name="RotateCcw" className="w-3.5 h-3.5" />
+                <span>Réinitialiser</span>
+              </button>
+            </div>
+          </div>
+
+          {datePreset === "custom" && (
+            <div className="flex flex-wrap items-center gap-gutter-sm pt-2 border-t border-outline">
+              <span className="font-label text-label-sm text-on-surface-muted">Du</span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => onStartDateChange(e.target.value)}
+                className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface tabular-nums"
+              />
+              <span className="font-label text-label-sm text-on-surface-muted">au</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => onEndDateChange(e.target.value)}
+                className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface tabular-nums"
+              />
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. PAYMENT FORM MODAL (ENREGISTRER UN PAIEMENT)
+    // =========================================================================
+    function PaymentFormModal({ open, members, onClose, onSave }) {
+      const [form, setForm] = useState({
+        memberId: members[0]?.id || "",
+        subscription: "Premium",
+        amount: "900",
+        date: TODAY_ISO,
+        method: "Carte bancaire",
+        reference: "",
+        status: "Payé"
+      });
+      const [errors, setErrors] = useState({});
+
+      useEffect(() => {
+        if (!open) return;
+        const firstMember = members[0];
+        const plan = SUBSCRIPTION_PLANS.find((p) => p.name === (firstMember?.plan || "Premium")) || SUBSCRIPTION_PLANS[2];
+        setForm({
+          memberId: firstMember?.id || "",
+          subscription: plan.name,
+          amount: String(plan.defaultAmount),
+          date: TODAY_ISO,
+          method: "Carte bancaire",
+          reference: `REF-${Math.floor(100000 + Math.random() * 900000)}`,
+          status: "Payé"
+        });
+        setErrors({});
+      }, [open, members]);
+
+      if (!open) return null;
+
+      const handleMemberChange = (memberId) => {
+        const m = members.find((item) => item.id === memberId);
+        const plan = SUBSCRIPTION_PLANS.find((p) => p.name === m?.plan);
+        setForm((prev) => ({
+          ...prev,
+          memberId,
+          subscription: plan ? plan.name : prev.subscription,
+          amount: plan ? String(plan.defaultAmount) : prev.amount
+        }));
+      };
+
+      const handlePlanChange = (planName) => {
+        const plan = SUBSCRIPTION_PLANS.find((p) => p.name === planName);
+        setForm((prev) => ({
+          ...prev,
+          subscription: planName,
+          amount: plan ? String(plan.defaultAmount) : prev.amount
+        }));
+      };
+
+      const validate = () => {
+        const next = {};
+        if (!form.memberId) next.memberId = "Sélectionnez un membre.";
+        if (!form.subscription) next.subscription = "Sélectionnez un abonnement.";
+        if (!form.amount || Number(form.amount) <= 0) next.amount = "Indiquez un montant positif en DH.";
+        if (!form.date) next.date = "La date de paiement est obligatoire.";
+        if (!form.reference.trim()) next.reference = "La référence de transaction est obligatoire.";
+        setErrors(next);
+        return Object.keys(next).length === 0;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        const member = members.find((m) => m.id === form.memberId);
+        const plan = SUBSCRIPTION_PLANS.find((p) => p.name === form.subscription);
+        onSave({
+          memberId: form.memberId,
+          memberName: member ? `${member.firstName} ${member.lastName}` : "Membre",
+          memberEmail: member?.email || "—",
+          memberPhone: member?.phone || "—",
+          memberAddress: member?.address || "Casablanca, Maroc",
+          subscription: form.subscription,
+          subscriptionDuration: plan?.duration || "1 mois",
+          amount: Number(form.amount),
+          date: form.date,
+          method: form.method,
+          reference: form.reference.trim(),
+          status: form.status
+        });
+      };
+
+      return (
+        <div role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto">
+          <div className="w-full max-w-xl rounded-lg bg-surface-card border border-outline-strong shadow-2xl my-auto">
+            <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline">
+              <div>
+                <h2 className="font-headline text-title-lg text-on-surface">Enregistrer un paiement</h2>
+                <p className="font-body text-body-sm text-on-surface-muted">Ajoutez une nouvelle transaction à l'historique.</p>
+              </div>
+              <button type="button" onClick={onClose} className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Membre *</label>
+                  <select
+                    value={form.memberId}
+                    onChange={(e) => handleMemberChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                  >
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>{m.firstName} {m.lastName}</option>
+                    ))}
+                  </select>
+                  {errors.memberId && <p className="mt-1 text-label-sm text-on-danger-container">{errors.memberId}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Abonnement associé *</label>
+                  <select
+                    value={form.subscription}
+                    onChange={(e) => handlePlanChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                  >
+                    {SUBSCRIPTION_PLANS.map((p) => (
+                      <option key={p.name} value={p.name}>{p.name} ({p.duration} · {p.defaultAmount} DH)</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Montant (DH) *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.amount}
+                    onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                  />
+                  {errors.amount && <p className="mt-1 text-label-sm text-on-danger-container">{errors.amount}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Date de paiement *</label>
+                  <input
+                    type="date"
+                    value={form.date}
+                    onChange={(e) => setForm({ ...form, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                  />
+                  {errors.date && <p className="mt-1 text-label-sm text-on-danger-container">{errors.date}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Mode de paiement *</label>
+                  <select
+                    value={form.method}
+                    onChange={(e) => setForm({ ...form, method: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                  >
+                    {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Statut *</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                  >
+                    {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Référence de transaction *</label>
+                <input
+                  type="text"
+                  value={form.reference}
+                  onChange={(e) => setForm({ ...form, reference: e.target.value })}
+                  placeholder="Ex. CMI-8841209"
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md font-mono text-on-surface"
+                />
+                {errors.reference && <p className="mt-1 text-label-sm text-on-danger-container">{errors.reference}</p>}
+              </div>
+
+              <div className="pt-gutter-sm border-t border-outline flex justify-end gap-gutter-sm">
+                <button type="button" onClick={onClose} className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md">
+                  Annuler
+                </button>
+                <button type="submit" className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold">
+                  <Icon name="Check" className="w-4 h-4" />
+                  <span>Enregistrer le paiement</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. PAYMENT DETAILS MODAL
+    // =========================================================================
+    function PaymentDetailsModal({ payment, onClose, onOpenInvoice, onUpdateStatus }) {
+      if (!payment) return null;
+
+      return (
+        <div role="dialog" aria-modal="true" className="no-print fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80">
+          <div className="w-full max-w-lg rounded-lg bg-surface-card border border-outline-strong shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline">
+              <div>
+                <p className="font-mono text-label-sm text-on-primary-container">{payment.id}</p>
+                <h2 className="font-headline text-title-lg text-on-surface">Détails de la transaction</h2>
+              </div>
+              <button type="button" onClick={onClose} className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-gutter-lg space-y-gutter-md">
+              <div className="flex items-center justify-between p-gutter-md rounded-md bg-surface-secondary border border-outline">
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Montant</p>
+                  <p className="font-headline text-headline-md text-on-surface tabular-nums">{formatAmountDH(payment.amount)}</p>
+                </div>
+                <PaymentStatusBadge status={payment.status} />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md text-body-sm">
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Membre</p>
+                  <p className="text-on-surface font-semibold">{payment.memberName}</p>
+                  <p className="text-on-surface-muted">{payment.memberEmail}</p>
+                  <p className="text-on-surface-muted tabular-nums">{payment.memberPhone}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted mb-1">Abonnement associé</p>
+                  <SubscriptionPlanBadge plan={payment.subscription} />
+                  <p className="text-on-surface-muted mt-1">Durée : {payment.subscriptionDuration}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Date de paiement</p>
+                  <p className="text-on-surface tabular-nums">{formatDateFr(payment.date)}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Mode de paiement</p>
+                  <p className="text-on-surface">{payment.method}</p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="font-label text-label-sm text-on-surface-muted">Référence de transaction</p>
+                  <p className="font-mono text-on-surface">{payment.reference}</p>
+                </div>
+              </div>
+
+              <div className="pt-gutter-sm border-t border-outline flex flex-wrap items-center justify-between gap-gutter-sm">
+                <select
+                  value={payment.status}
+                  onChange={(e) => onUpdateStatus(payment.id, e.target.value)}
+                  className="px-3 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface"
+                >
+                  {PAYMENT_STATUSES.map((st) => <option key={st} value={st}>Statut : {st}</option>)}
+                </select>
+
+                <div className="flex items-center gap-gutter-sm">
+                  <button type="button" onClick={onClose} className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface">
+                    Fermer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInvoice(payment)}
+                    className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold"
+                  >
+                    <Icon name="Printer" className="w-4 h-4" />
+                    <span>Générer une facture</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 9. PRINTABLE A4 INVOICE PREVIEW COMPONENT
+    // =========================================================================
+    function InvoicePreview({ payment, onClose }) {
+      if (!payment) return null;
+
+      return (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/85 overflow-y-auto print-only-sheet">
+          <div className="w-full max-w-3xl space-y-gutter-md my-auto print-only-sheet">
+            {/* Top Action Bar (hidden when printing) */}
+            <div className="no-print flex items-center justify-between bg-surface-card border border-outline-strong rounded-lg px-gutter-lg py-gutter-md">
+              <div className="flex items-center gap-2">
+                <Icon name="FileText" className="w-5 h-5 text-on-primary-container" />
+                <span className="font-headline text-title-md text-on-surface">Aperçu de la facture — {payment.invoiceNumber}</span>
+              </div>
+              <div className="flex items-center gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded-md bg-surface-secondary border border-outline text-label-md text-on-surface hover:bg-surface-hover"
+                >
+                  Fermer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-gutter-md py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold"
+                >
+                  <Icon name="Printer" className="w-4 h-4" />
+                  <span>Imprimer la facture</span>
+                </button>
+              </div>
+            </div>
+
+            {/* White A4 Invoice Sheet */}
+            <div className="bg-white text-slate-900 rounded-lg p-10 shadow-2xl border border-slate-200 print-only-sheet">
+              {/* Header */}
+              <div className="flex items-start justify-between border-b border-slate-200 pb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-lg bg-violet-600 text-white flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold tracking-tight text-slate-900">GymManager</h2>
+                    <p className="text-xs text-slate-500">Centre de Remise en Forme & Coaching · Casablanca</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Facture officielle</p>
+                  <p className="text-lg font-bold font-mono text-slate-900">{payment.invoiceNumber}</p>
+                  <p className="text-xs text-slate-500">Date : {formatDateFr(payment.date)}</p>
+                </div>
+              </div>
+
+              {/* Member & Transaction Info */}
+              <div className="grid grid-cols-2 gap-8 py-6 border-b border-slate-200 text-sm">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Facturé à</p>
+                  <p className="font-bold text-slate-900 text-base">{payment.memberName}</p>
+                  <p className="text-slate-600">{payment.memberEmail}</p>
+                  <p className="text-slate-600">{payment.memberPhone}</p>
+                  <p className="text-slate-500">{payment.memberAddress}</p>
+                </div>
+                <div className="text-right space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Détails transaction</p>
+                  <p className="text-slate-700">ID Transaction : <span className="font-mono font-semibold">{payment.id}</span></p>
+                  <p className="text-slate-700">Référence : <span className="font-mono">{payment.reference}</span></p>
+                  <p className="text-slate-700">Mode : <span className="font-semibold">{payment.method}</span></p>
+                  <p className="text-slate-700">Statut : <span className="font-semibold">{payment.status}</span></p>
+                </div>
+              </div>
+
+              {/* Line Items Table */}
+              <div className="py-6">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-300 text-xs uppercase text-slate-500">
+                      <th className="py-2.5">Description</th>
+                      <th className="py-2.5">Durée</th>
+                      <th className="py-2.5 text-right">Montant</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-sm">
+                    <tr>
+                      <td className="py-4 font-semibold text-slate-900">Abonnement {payment.subscription} — Accès GymManager</td>
+                      <td className="py-4 text-slate-600">{payment.subscriptionDuration}</td>
+                      <td className="py-4 text-right font-mono font-semibold text-slate-900">{formatAmountDH(payment.amount)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Total */}
+              <div className="flex justify-end pt-4 border-t border-slate-200">
+                <div className="w-64 space-y-2 text-sm">
+                  <div className="flex justify-between text-slate-600">
+                    <span>Sous-total HT</span>
+                    <span className="font-mono">{formatAmountDH(payment.amount)}</span>
+                  </div>
+                  <div className="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-300">
+                    <span>Total TTC</span>
+                    <span className="font-mono text-violet-700">{formatAmountDH(payment.amount)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-400">
+                Merci pour votre confiance — GymManager SaaS · Document généré depuis l'interface d'administration.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 10. PAYMENT LIST COMPONENT
+    // =========================================================================
+    function PaymentList({ payments, onViewDetails, onOpenInvoice, onUpdateStatus, page, totalPages, onPageChange }) {
+      if (payments.length === 0) {
+        return (
+          <div className="py-16 px-gutter-lg text-center space-y-2">
+            <div className="w-12 h-12 rounded-full bg-surface-secondary border border-outline text-on-surface-muted flex items-center justify-center mx-auto">
+              <Icon name="Receipt" className="w-6 h-6" />
+            </div>
+            <h3 className="font-headline text-title-md text-on-surface">Aucune transaction trouvée</h3>
+            <p className="font-body text-body-sm text-on-surface-muted">
+              Aucun paiement ne correspond à vos critères actuels. Réinitialisez les filtres ou enregistrez un nouveau paiement.
+            </p>
+          </div>
+        );
+      }
+
+      return (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-outline bg-surface-secondary/50 text-on-surface-muted">
+                  <th className="py-3 pl-gutter-md pr-gutter-sm font-label text-label-sm uppercase">Transaction</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Membre</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Abonnement</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Montant</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Date</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Mode</th>
+                  <th className="py-3 px-gutter-sm font-label text-label-sm uppercase">Statut</th>
+                  <th className="py-3 pl-gutter-sm pr-gutter-md font-label text-label-sm uppercase text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {payments.map((p) => (
+                  <tr key={p.id} className="hover:bg-surface-hover/50 transition-colors">
+                    <td className="py-3.5 pl-gutter-md pr-gutter-sm">
+                      <button type="button" onClick={() => onViewDetails(p)} className="text-left group">
+                        <p className="font-mono text-label-md text-on-surface font-semibold group-hover:text-on-primary-container whitespace-nowrap">
+                          {p.id}
+                        </p>
+                        <p className="font-mono text-label-sm text-on-surface-muted whitespace-nowrap">
+                          {p.reference}
+                        </p>
+                      </button>
+                    </td>
+                    <td className="py-3.5 px-gutter-sm">
+                      <p className="font-label text-label-md text-on-surface font-semibold whitespace-nowrap">{p.memberName}</p>
+                      <p className="font-body text-label-sm text-on-surface-muted">{p.memberEmail}</p>
+                    </td>
+                    <td className="py-3.5 px-gutter-sm">
+                      <SubscriptionPlanBadge plan={p.subscription} />
+                    </td>
+                    <td className="py-3.5 px-gutter-sm font-mono text-label-md text-on-surface font-semibold tabular-nums whitespace-nowrap">
+                      {formatAmountDH(p.amount)}
+                    </td>
+                    <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface-muted tabular-nums whitespace-nowrap">
+                      {formatDateFr(p.date)}
+                    </td>
+                    <td className="py-3.5 px-gutter-sm font-body text-body-sm text-on-surface-muted whitespace-nowrap">
+                      {p.method}
+                    </td>
+                    <td className="py-3.5 px-gutter-sm">
+                      <PaymentStatusBadge status={p.status} />
+                    </td>
+                    <td className="py-3.5 pl-gutter-sm pr-gutter-md text-right">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onViewDetails(p)}
+                          title="Voir les détails"
+                          className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface"
+                        >
+                          <Icon name="Eye" className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenInvoice(p)}
+                          title="Générer une facture"
+                          className="p-1.5 rounded bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-primary-container"
+                        >
+                          <Icon name="Printer" className="w-4 h-4" />
+                        </button>
+                        {p.status === "En attente" && (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStatus(p.id, "Payé")}
+                            title="Marquer comme Payé"
+                            className="p-1.5 rounded bg-success-container/60 border border-success/30 text-on-success-container hover:bg-success-container"
+                          >
+                            <Icon name="Check" className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <p className="font-label text-label-sm text-on-surface-muted tabular-nums">
+              Page {page} sur {totalPages}
+            </p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => onPageChange(page - 1)}
+                className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40"
+              >
+                Précédent
+              </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => onPageChange(p)}
+                  className={`w-8 h-8 rounded font-label text-label-sm tabular-nums ${
+                    p === page ? "bg-primary-deep text-on-primary-deep font-semibold" : "bg-surface-secondary border border-outline text-on-surface-muted"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => onPageChange(page + 1)}
+                className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-sm text-on-surface disabled:opacity-40"
+              >
+                Suivant
+              </button>
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // =========================================================================
+    // 11. MAIN PAYMENTS PAGE
+    // =========================================================================
+    function PaymentsPage() {
+      const [payments, setPayments] = useState(() => safeLoad(PAYMENTS_KEY, INITIAL_PAYMENTS));
+      const [members] = useState(() => safeLoad(MEMBERS_KEY, FALLBACK_MEMBERS));
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [activeNav, setActiveNav] = useState("payments");
+
+      // Search & Filters
+      const [search, setSearch] = useState("");
+      const [datePreset, setDatePreset] = useState("all");
+      const [startDate, setStartDate] = useState("2026-12-01");
+      const [endDate, setEndDate] = useState(TODAY_ISO);
+      const [statusFilter, setStatusFilter] = useState("Tous");
+      const [methodFilter, setMethodFilter] = useState("Tous");
+      const [page, setPage] = useState(1);
+      const perPage = 5;
+
+      // Modals
+      const [formOpen, setFormOpen] = useState(false);
+      const [detailsTarget, setDetailsTarget] = useState(null);
+      const [invoiceTarget, setInvoiceTarget] = useState(null);
+
+      // Toast
+      const [toast, setToast] = useState(null);
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      useEffect(() => {
+        safeSave(PAYMENTS_KEY, payments);
+      }, [payments]);
+
+      const filteredPayments = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return payments.filter((p) => {
+          const matchesQ =
+            !q ||
+            p.memberName.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q) ||
+            p.reference.toLowerCase().includes(q);
+          const matchesStatus = statusFilter === "Tous" || p.status === statusFilter;
+          const matchesMethod = methodFilter === "Tous" || p.method === methodFilter;
+
+          let matchesDate = true;
+          if (datePreset === "today") matchesDate = p.date === TODAY_ISO;
+          else if (datePreset === "week") matchesDate = isSameWeek(p.date, TODAY_ISO);
+          else if (datePreset === "month") matchesDate = p.date.startsWith("2026-12");
+          else if (datePreset === "custom") {
+            if (startDate && p.date < startDate) matchesDate = false;
+            if (endDate && p.date > endDate) matchesDate = false;
+          }
+
+          return matchesQ && matchesStatus && matchesMethod && matchesDate;
+        });
+      }, [payments, search, statusFilter, methodFilter, datePreset, startDate, endDate]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredPayments.length / perPage));
+      const safePage = Math.min(page, totalPages);
+      const paginatedPayments = filteredPayments.slice((safePage - 1) * perPage, safePage * perPage);
+
+      useEffect(() => {
+        setPage(1);
+      }, [search, statusFilter, methodFilter, datePreset, startDate, endDate]);
+
+      const handleResetFilters = () => {
+        setSearch("");
+        setDatePreset("all");
+        setStatusFilter("Tous");
+        setMethodFilter("Tous");
+      };
+
+      const handleAddPayment = (data) => {
+        const num = 919 + payments.length;
+        const newPayment = {
+          id: `TRX-2026-${num}`,
+          invoiceNumber: `FAC-2026-${num}`,
+          ...data
+        };
+        setPayments((prev) => [newPayment, ...prev]);
+        setFormOpen(false);
+        showToast(`Paiement ${newPayment.id} enregistré (${formatAmountDH(data.amount)}).`);
+      };
+
+      const handleUpdateStatus = (paymentId, nextStatus) => {
+        setPayments((prev) =>
+          prev.map((p) => (p.id === paymentId ? { ...p, status: nextStatus } : p))
+        );
+        if (detailsTarget && detailsTarget.id === paymentId) {
+          setDetailsTarget((prev) => ({ ...prev, status: nextStatus }));
+        }
+        showToast(`Statut de ${paymentId} mis à jour : ${nextStatus}.`);
+      };
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="no-print flex-1 lg:pl-sidebar-width flex flex-col min-w-0 min-h-screen">
+            <Topbar
+              onOpenMobile={() => setMobileOpen(true)}
+              globalSearch={search}
+              onGlobalSearchChange={setSearch}
+              onNotificationClick={() => showToast("Historique des paiements à jour.")}
+              unreadCount={2}
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-lg space-y-gutter-lg max-w-[1440px] w-full mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md gm-reveal">
+                <div>
+                  <h2 className="font-headline text-headline-lg text-on-surface">Gestion des paiements</h2>
+                  <p className="font-body text-body-md text-on-surface-muted">
+                    Suivez les transactions, filtrez les encaissements et générez des factures imprimables.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormOpen(true)}
+                  className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold transition-colors shrink-0"
+                >
+                  <Icon name="Plus" className="w-4 h-4" />
+                  <span>Enregistrer un paiement</span>
+                </button>
+              </div>
+
+              <PaymentStatistics payments={payments} />
+
+              <section className="rounded-lg bg-surface-card border border-outline overflow-hidden gm-reveal gm-delay-2">
+                <PaymentFilters
+                  search={search}
+                  onSearchChange={setSearch}
+                  datePreset={datePreset}
+                  onDatePresetChange={setDatePreset}
+                  startDate={startDate}
+                  onStartDateChange={setStartDate}
+                  endDate={endDate}
+                  onEndDateChange={setEndDate}
+                  statusFilter={statusFilter}
+                  onStatusFilterChange={setStatusFilter}
+                  methodFilter={methodFilter}
+                  onMethodFilterChange={setMethodFilter}
+                  onReset={handleResetFilters}
+                />
+
+                <PaymentList
+                  payments={paginatedPayments}
+                  onViewDetails={(p) => setDetailsTarget(p)}
+                  onOpenInvoice={(p) => setInvoiceTarget(p)}
+                  onUpdateStatus={handleUpdateStatus}
+                  page={safePage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              </section>
+            </main>
+          </div>
+
+          <PaymentFormModal
+            open={formOpen}
+            members={members}
+            onClose={() => setFormOpen(false)}
+            onSave={handleAddPayment}
+          />
+
+          <PaymentDetailsModal
+            payment={detailsTarget}
+            onClose={() => setDetailsTarget(null)}
+            onOpenInvoice={(p) => {
+              setDetailsTarget(null);
+              setInvoiceTarget(p);
+            }}
+            onUpdateStatus={handleUpdateStatus}
+          />
+
+          <InvoicePreview
+            payment={invoiceTarget}
+            onClose={() => setInvoiceTarget(null)}
+          />
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="no-print fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-success-container text-on-success-container border border-success/40 shadow-lg"
+            >
+              <Icon name="CheckCircle2" className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast}</span>
+            </div>
+          )}
+
+          <div className="no-print">
+            <CustomCursor />
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 12. DESIGNED CUSTOM CURSOR (Matches Modules 1–5)
+    // =========================================================================
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, label, [role='button'], tr")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "3px",
+              backgroundColor: "#8B5CF6",
+              border: "1.5px solid #F8FAFC",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.8)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<PaymentsPage />);
+  </script>
+
+
+</body></html>

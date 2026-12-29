@@ -1,0 +1,2896 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Gestion des abonnements</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.18s; }
+    .gm-delay-2 { animation-delay: 0.45s; }
+    .gm-delay-3 { animation-delay: 0.72s; }
+    .gm-delay-4 { animation-delay: 1.00s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. DEMO DATA, STORAGE KEYS & CENTRALIZED SUBSCRIPTION LOGIC
+    // =========================================================================
+    const MEMBERS_STORAGE_KEY = "gymmanager_members_v1";
+    const SUBS_STORAGE_KEY = "gymmanager_subscriptions_v1";
+    const PLANS_STORAGE_KEY = "gymmanager_plans_v1";
+    const TODAY_ISO = "2026-12-28";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const INITIAL_PLANS = [
+      {
+        id: "PLAN-BASIC",
+        name: "Basic",
+        price: 200,
+        durationMonths: 1,
+        access: "Accès à la salle de sport",
+        features: [
+          "Accès plateau musculation & cardio",
+          "Heures creuses & pleines",
+          "Suivi d'entrée par badge RFID"
+        ],
+        status: "Disponible",
+        featured: false,
+        icon: "Zap"
+      },
+      {
+        id: "PLAN-STANDARD",
+        name: "Standard",
+        price: 500,
+        durationMonths: 3,
+        access: "Accès à la salle + vestiaires",
+        features: [
+          "Accès illimité 7j/7",
+          "Vestiaires & casiers sécurisés",
+          "1 bilan corporel offert"
+        ],
+        status: "Disponible",
+        featured: false,
+        icon: "ShieldCheck"
+      },
+      {
+        id: "PLAN-PREMIUM",
+        name: "Premium",
+        price: 900,
+        durationMonths: 6,
+        access: "Salle + vestiaires + cours collectifs",
+        features: [
+          "Tout l'accès Standard inclus",
+          "Cours collectifs illimités",
+          "Programme d'entraînement mensuel"
+        ],
+        status: "Disponible",
+        featured: true,
+        icon: "Sparkles"
+      },
+      {
+        id: "PLAN-VIP",
+        name: "VIP",
+        price: 1600,
+        durationMonths: 12,
+        access: "Accès complet + services VIP",
+        features: [
+          "Tout l'accès Premium + Spa & Sauna",
+          "4 séances coaching privé / mois",
+          "Parking réservé & serviette offerte"
+        ],
+        status: "Disponible",
+        featured: false,
+        icon: "Crown"
+      }
+    ];
+
+    const INITIAL_MEMBERS = [
+      { id: "MEM-1048", firstName: "Youssef", lastName: "Benali", email: "youssef.benali@atlasmail.ma", phone: "+212 6 61 48 92 10", plan: "Premium", startDate: "2026-12-28", endDate: "2027-06-28", status: "Actif" },
+      { id: "MEM-1047", firstName: "Salma", lastName: "El Fassi", email: "salma.elfassi@casanet.ma", phone: "+212 6 63 21 09 45", plan: "VIP", startDate: "2026-12-27", endDate: "2027-12-27", status: "Actif" },
+      { id: "MEM-1046", firstName: "Mehdi", lastName: "Tazi", email: "m.tazi@outlook.fr", phone: "+212 6 70 15 33 82", plan: "Standard", startDate: "2026-12-25", endDate: "2027-03-25", status: "En attente" },
+      { id: "MEM-1045", firstName: "Camille", lastName: "Laurent", email: "camille.laurent@gmail.com", phone: "+212 6 55 89 41 20", plan: "Basic", startDate: "2026-12-22", endDate: "2027-01-22", status: "Actif" },
+      { id: "MEM-1044", firstName: "Omar", lastName: "Berrada", email: "omar.berrada@rabatfit.ma", phone: "+212 6 62 77 18 90", plan: "Standard", startDate: "2026-09-19", endDate: "2026-12-19", status: "Expiré" },
+      { id: "MEM-1043", firstName: "Kenza", lastName: "Chraibi", email: "kenza.chraibi@menara.ma", phone: "+212 6 64 12 67 04", plan: "Premium", startDate: "2026-11-15", endDate: "2027-05-15", status: "Actif" },
+      { id: "MEM-1042", firstName: "Amine", lastName: "Idrissi", email: "amine.idrissi@gmail.com", phone: "+212 6 68 34 55 19", plan: "VIP", startDate: "2026-10-10", endDate: "2027-10-10", status: "Actif" },
+      { id: "MEM-1041", firstName: "Nadia", lastName: "Bennani", email: "nadia.bennani@atlas.ma", phone: "+212 6 71 90 23 11", plan: "Basic", startDate: "2026-12-14", endDate: "2027-01-14", status: "En attente" },
+      { id: "MEM-1040", firstName: "Hamza", lastName: "Alaoui", email: "hamza.alaoui@yahoo.fr", phone: "+212 6 60 44 81 73", plan: "Standard", startDate: "2026-11-01", endDate: "2027-02-01", status: "Actif" },
+      { id: "MEM-1039", firstName: "Sara", lastName: "Kettani", email: "sara.kettani@casafit.ma", phone: "+212 6 65 03 99 41", plan: "Premium", startDate: "2026-06-12", endDate: "2026-12-12", status: "Expiré" },
+      { id: "MEM-1038", firstName: "Tariq", lastName: "Ziani", email: "tariq.ziani@outlook.com", phone: "+212 6 69 51 28 60", plan: "VIP", startDate: "2026-12-05", endDate: "2027-12-05", status: "Actif" },
+      { id: "MEM-1037", firstName: "Imane", lastName: "Benchekroun", email: "imane.benchekroun@gmail.com", phone: "+212 6 66 72 14 38", plan: "Standard", startDate: "2026-12-01", endDate: "2027-03-01", status: "Actif" }
+    ];
+
+    const INITIAL_SUBSCRIPTIONS = [
+      {
+        id: "SUB-2048",
+        memberId: "MEM-1048",
+        planName: "Premium",
+        price: 900,
+        durationMonths: 6,
+        startDate: "2026-12-28",
+        endDate: "2027-06-28",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-12-28",
+        cancelled: false,
+        notes: "Inscription validée avec accès cours collectifs."
+      },
+      {
+        id: "SUB-2047",
+        memberId: "MEM-1047",
+        planName: "VIP",
+        price: 1600,
+        durationMonths: 12,
+        startDate: "2026-12-27",
+        endDate: "2027-12-27",
+        paymentMethod: "Virement bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-12-27",
+        cancelled: false,
+        notes: "Renouvellement annuel VIP avec accès Spa inclus."
+      },
+      {
+        id: "SUB-2046",
+        memberId: "MEM-1046",
+        planName: "Standard",
+        price: 500,
+        durationMonths: 3,
+        startDate: "2026-12-25",
+        endDate: "2027-03-25",
+        paymentMethod: "Virement bancaire",
+        paymentStatus: "En attente",
+        paymentDate: "2026-12-25",
+        cancelled: false,
+        notes: "Virement en cours de réception par la banque."
+      },
+      {
+        id: "SUB-2045",
+        memberId: "MEM-1045",
+        planName: "Basic",
+        price: 200,
+        durationMonths: 1,
+        startDate: "2026-12-22",
+        endDate: "2027-01-22",
+        paymentMethod: "Espèces",
+        paymentStatus: "Payé",
+        paymentDate: "2026-12-22",
+        cancelled: false,
+        notes: "Paiement réglé au comptoir d'accueil."
+      },
+      {
+        id: "SUB-2044",
+        memberId: "MEM-1044",
+        planName: "Standard",
+        price: 500,
+        durationMonths: 3,
+        startDate: "2026-09-19",
+        endDate: "2026-12-19",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-09-19",
+        cancelled: false,
+        notes: "Relance SMS envoyée le 20 décembre."
+      },
+      {
+        id: "SUB-2043",
+        memberId: "MEM-1043",
+        planName: "Premium",
+        price: 900,
+        durationMonths: 6,
+        startDate: "2026-11-15",
+        endDate: "2027-05-15",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-11-15",
+        cancelled: false,
+        notes: "Inclut suivi nutritionnel trimestriel."
+      },
+      {
+        id: "SUB-2042",
+        memberId: "MEM-1042",
+        planName: "VIP",
+        price: 1600,
+        durationMonths: 12,
+        startDate: "2026-10-10",
+        endDate: "2027-10-10",
+        paymentMethod: "Virement bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-10-10",
+        cancelled: false,
+        notes: "Membre VIP avec coach personnel assigné."
+      },
+      {
+        id: "SUB-2041",
+        memberId: "MEM-1041",
+        planName: "Basic",
+        price: 200,
+        durationMonths: 1,
+        startDate: "2026-12-14",
+        endDate: "2027-01-14",
+        paymentMethod: "Espèces",
+        paymentStatus: "En attente",
+        paymentDate: "2026-12-14",
+        cancelled: false,
+        notes: "Acompte versé, solde à régler à l'accueil."
+      },
+      {
+        id: "SUB-2040",
+        memberId: "MEM-1040",
+        planName: "Standard",
+        price: 500,
+        durationMonths: 3,
+        startDate: "2026-10-02",
+        endDate: "2027-01-02",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-10-02",
+        cancelled: false,
+        notes: "Expire dans 5 jours — éligible au renouvellement."
+      },
+      {
+        id: "SUB-2039",
+        memberId: "MEM-1039",
+        planName: "Premium",
+        price: 900,
+        durationMonths: 6,
+        startDate: "2026-06-12",
+        endDate: "2026-12-12",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-06-12",
+        cancelled: false,
+        notes: "Abonnement expiré sans renouvellement automatique."
+      },
+      {
+        id: "SUB-2038",
+        memberId: "MEM-1038",
+        planName: "VIP",
+        price: 1600,
+        durationMonths: 12,
+        startDate: "2026-12-05",
+        endDate: "2027-12-05",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-12-05",
+        cancelled: false,
+        notes: "Formule annuelle réglée en une fois."
+      },
+      {
+        id: "SUB-2037",
+        memberId: "MEM-1037",
+        planName: "Standard",
+        price: 500,
+        durationMonths: 3,
+        startDate: "2026-10-04",
+        endDate: "2027-01-04",
+        paymentMethod: "Espèces",
+        paymentStatus: "Payé",
+        paymentDate: "2026-10-04",
+        cancelled: false,
+        notes: "Expire cette semaine — notification envoyée."
+      },
+      {
+        id: "SUB-2036",
+        memberId: "MEM-1045",
+        planName: "Basic",
+        price: 200,
+        durationMonths: 1,
+        startDate: "2026-11-20",
+        endDate: "2026-12-20",
+        paymentMethod: "Espèces",
+        paymentStatus: "Payé",
+        paymentDate: "2026-11-20",
+        cancelled: false,
+        notes: "Historique : période précédente renouvelée."
+      },
+      {
+        id: "SUB-2035",
+        memberId: "MEM-1043",
+        planName: "Standard",
+        price: 500,
+        durationMonths: 3,
+        startDate: "2026-08-10",
+        endDate: "2026-11-10",
+        paymentMethod: "Virement bancaire",
+        paymentStatus: "Payé",
+        paymentDate: "2026-08-10",
+        cancelled: true,
+        notes: "Annulé lors du passage vers la formule Premium."
+      },
+      {
+        id: "SUB-2034",
+        memberId: "MEM-1048",
+        planName: "Basic",
+        price: 200,
+        durationMonths: 1,
+        startDate: "2026-11-27",
+        endDate: "2026-12-27",
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Échoué",
+        paymentDate: "2026-11-27",
+        cancelled: true,
+        notes: "Tentative annulée suite au refus de carte."
+      }
+    ];
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return fallback;
+    }
+
+    function safeSave(key, data) {
+      try {
+        window.localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function formatDateFr(isoStr) {
+      if (!isoStr) return "—";
+      const months = ["janv.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      return `${day} ${months[monthIdx] || ""} ${year}`;
+    }
+
+    function formatPriceDH(amount) {
+      const num = Number(amount) || 0;
+      return `${num.toLocaleString("fr-FR").replace(/\u202f/g, " ")} DH`;
+    }
+
+    function addMonthsISO(isoStr, monthsToAdd) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr + "T00:00:00");
+      if (isNaN(d.getTime())) return "";
+      d.setMonth(d.getMonth() + Number(monthsToAdd || 1));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getRemainingDays(endDate, refDate = TODAY_ISO) {
+      if (!endDate) return 0;
+      const end = new Date(endDate + "T00:00:00");
+      const ref = new Date(refDate + "T00:00:00");
+      if (isNaN(end.getTime()) || isNaN(ref.getTime())) return 0;
+      return Math.ceil((end.getTime() - ref.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    function computeSubscriptionStatus(sub, refDate = TODAY_ISO) {
+      if (sub.cancelled) return "Annulé";
+      if (sub.paymentStatus !== "Payé") return "En attente";
+      if (sub.endDate < refDate) return "Expiré";
+      return "Actif";
+    }
+
+    function getInitials(firstName, lastName) {
+      return `${(firstName || "").charAt(0)}${(lastName || "").charAt(0)}`.toUpperCase() || "GM";
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER (Matches Dashboard & Members)
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Verbatim from Dashboard & Members)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tracking-tight">
+                      GymManager
+                    </span>
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                      Admin SaaS
+                    </span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Fermer le menu"
+                  className="lg:hidden p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span data-design-text-token="label-lg">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold shrink-0">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface truncate">
+                    {SHARED_SHELL.admin.name}
+                  </p>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted truncate">
+                    {SHARED_SHELL.admin.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span data-design-text-token="label-md">Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, globalSearch, onGlobalSearchChange, onNotificationClick, unreadCount, breadcrumbTail, pageTitle, userRole }) {
+      const formattedDate = "Lundi 28 déc. 2026";
+
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-gutter-xs text-on-surface-muted">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm">Home</span>
+                <span aria-hidden="true">/</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">{breadcrumbTail}</span>
+              </div>
+              <h1 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface truncate">
+                {pageTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                placeholder="Rechercher un membre..."
+                aria-label="Rechercher un membre"
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-secondary border border-outline text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+              <span data-design-text-token="label-md" className="font-label text-label-md tabular-nums">
+                {formattedDate}
+              </span>
+            </div>
+
+            <button
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              onClick={onNotificationClick}
+              aria-label={`Notifications (${unreadCount} non lues)`}
+              className="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary text-on-surface-muted border border-outline hover:text-on-surface hover:bg-surface-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span
+                  data-component-id="badge-dot"
+                  data-component-type="badge"
+                  data-component-variant="dot"
+                  role="status"
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-surface-secondary"
+                />
+              )}
+            </button>
+
+            <div className="flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline">
+              <div className="w-9 h-9 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-md font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden sm:block text-left">
+                <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                  {SHARED_SHELL.admin.name}
+                </p>
+                <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                  {userRole === "ADMIN" ? "Admin" : "Réceptionniste"}
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. REUSABLE STAT CARD & STATUS BADGES
+    // =========================================================================
+    function StatCard({ title, value, change, trend, comparison, icon, accent }) {
+      const accentStyles = {
+        purple: "bg-primary-container text-on-primary-container",
+        green: "bg-success-container text-on-success-container",
+        red: "bg-danger-container text-on-danger-container",
+        blue: "bg-info-container text-on-info-container"
+      };
+
+      const isPositive = trend === "up";
+      const trendBadgeClass = isPositive
+        ? "bg-success-container text-on-success-container"
+        : "bg-danger-container text-on-danger-container";
+
+      return (
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          className="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-0.5 hover:border-outline-strong"
+        >
+          <header className="flex items-start justify-between gap-gutter-md">
+            <div className="min-w-0">
+              <h3 data-design-text-token="label-md" className="font-label text-label-md text-on-surface-muted">
+                {title}
+              </h3>
+              <p data-design-text-token="headline-lg" className="font-display text-headline-lg text-on-surface tabular-nums whitespace-nowrap mt-gutter-xs">
+                {value}
+              </p>
+            </div>
+            <div className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 ${accentStyles[accent]}`}>
+              <Icon name={icon} className="w-5 h-5" />
+            </div>
+          </header>
+
+          <div className="flex items-center gap-gutter-sm">
+            <span
+              data-design-text-token="label-sm"
+              className={`inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm tabular-nums ${trendBadgeClass}`}
+            >
+              <Icon name={isPositive ? "TrendingUp" : "TrendingDown"} className="w-3.5 h-3.5" />
+              {change}
+            </span>
+            <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted truncate">
+              {comparison}
+            </span>
+          </div>
+        </article>
+      );
+    }
+
+    function SubscriptionStatusBadge({ status }) {
+      const styles = {
+        "Actif": "bg-success-container text-on-success-container",
+        "En attente": "bg-warning-container text-on-warning-container",
+        "Expiré": "bg-danger-container text-on-danger-container",
+        "Annulé": "bg-surface-secondary text-on-surface-muted border border-outline-strong"
+      };
+      const dotStyles = {
+        "Actif": "bg-success",
+        "En attente": "bg-warning",
+        "Expiré": "bg-danger",
+        "Annulé": "bg-on-surface-muted"
+      };
+      return (
+        <span
+          data-component-id="badge-status"
+          data-component-type="badge"
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label text-label-sm whitespace-nowrap ${styles[status] || styles["Annulé"]}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${dotStyles[status] || dotStyles["Annulé"]}`} aria-hidden="true" />
+          <span data-design-text-token="label-sm">{status}</span>
+        </span>
+      );
+    }
+
+    function PaymentStatusBadge({ status }) {
+      const styles = {
+        "Payé": "text-on-success-container",
+        "En attente": "text-on-warning-container",
+        "Échoué": "text-on-danger-container"
+      };
+      return (
+        <span data-design-text-token="label-sm" className={`font-label text-label-sm ${styles[status] || "text-on-surface-muted"}`}>
+          {status}
+        </span>
+      );
+    }
+
+    // =========================================================================
+    // 5. SUBSCRIPTION PLAN CARD
+    // =========================================================================
+    function PlanCard({ plan, isAdmin, onEditPlan }) {
+      const isFeatured = Boolean(plan.featured);
+      return (
+        <article
+          data-component-id="card-plan"
+          data-component-type="card"
+          className={`bg-surface-card rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-0.5 ${
+            isFeatured
+              ? "border border-primary/70 ring-1 ring-primary/25"
+              : "border border-outline hover:border-outline-strong"
+          }`}
+        >
+          <div className="space-y-gutter-md">
+            <div className="flex items-start justify-between gap-gutter-sm">
+              <div className="flex items-center gap-gutter-sm">
+                <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 ${
+                  isFeatured ? "bg-primary-deep text-on-primary-deep" : "bg-primary-container text-on-primary-container"
+                }`}>
+                  <Icon name={plan.icon || "CreditCard"} className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                    {plan.name}
+                  </h3>
+                  <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                    Durée : {plan.durationMonths} mois
+                  </span>
+                </div>
+              </div>
+
+              {isFeatured ? (
+                <span data-design-text-token="label-sm" className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm font-semibold">
+                  Populaire
+                </span>
+              ) : (
+                <span data-design-text-token="label-sm" className={`px-2 py-0.5 rounded-full font-label text-label-sm ${
+                  plan.status === "Disponible"
+                    ? "bg-success-container text-on-success-container"
+                    : "bg-surface-secondary text-on-surface-muted"
+                }`}>
+                  {plan.status}
+                </span>
+              )}
+            </div>
+
+            <div className="pt-gutter-xs pb-gutter-sm border-b border-outline flex items-baseline gap-1.5">
+              <span data-design-text-token="headline-lg" className="font-display text-headline-lg text-on-primary-container tabular-nums">
+                {formatPriceDH(plan.price)}
+              </span>
+              <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                / {plan.durationMonths} mois
+              </span>
+            </div>
+
+            <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface font-medium">
+              {plan.access}
+            </p>
+
+            <ul className="space-y-1.5">
+              {(plan.features || []).map((feat, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-on-surface-muted">
+                  <Icon name="Check" className="w-4 h-4 text-on-success-container mt-0.5 shrink-0" />
+                  <span data-design-text-token="body-sm" className="font-body text-body-sm">
+                    {feat}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="pt-gutter-sm border-t border-outline flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+              {plan.status === "Disponible" ? "Formule active" : "Indisponible"}
+            </span>
+            <button
+              type="button"
+              disabled={!isAdmin}
+              onClick={() => onEditPlan(plan)}
+              title={!isAdmin ? "Réservé aux administrateurs" : "Modifier cette formule"}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-label text-label-md transition-colors ${
+                isAdmin
+                  ? "bg-surface-secondary border border-outline-strong text-on-surface hover:bg-surface-hover"
+                  : "bg-surface-secondary/50 border border-outline text-on-surface-muted opacity-50 cursor-not-allowed"
+              }`}
+            >
+              <Icon name="Pencil" className="w-3.5 h-3.5" />
+              <span data-design-text-token="label-md">Modifier</span>
+            </button>
+          </div>
+        </article>
+      );
+    }
+
+    // =========================================================================
+    // 6. MODALS: ADD/EDIT SUBSCRIPTION, RENEW, PLAN EDIT, CONFIRMATION
+    // =========================================================================
+    function SubscriptionModal({ isOpen, mode, initialSub, members, plans, subscriptions, onClose, onSave }) {
+      const [form, setForm] = useState({
+        memberId: "",
+        planName: "Premium",
+        price: 900,
+        startDate: TODAY_ISO,
+        durationMonths: 6,
+        endDate: addMonthsISO(TODAY_ISO, 6),
+        paymentMethod: "Carte bancaire",
+        paymentStatus: "Payé",
+        notes: "",
+        replaceActive: false
+      });
+      const [errors, setErrors] = useState({});
+
+      useEffect(() => {
+        if (!isOpen) return;
+        setErrors({});
+        if (mode === "edit" && initialSub) {
+          setForm({
+            memberId: initialSub.memberId,
+            planName: initialSub.planName,
+            price: initialSub.price,
+            startDate: initialSub.startDate,
+            durationMonths: initialSub.durationMonths,
+            endDate: initialSub.endDate,
+            paymentMethod: initialSub.paymentMethod,
+            paymentStatus: initialSub.paymentStatus,
+            notes: initialSub.notes || "",
+            replaceActive: true
+          });
+        } else {
+          const defaultPlan = plans[2] || plans[0];
+          const defaultMember = members[0];
+          setForm({
+            memberId: defaultMember ? defaultMember.id : "",
+            planName: defaultPlan ? defaultPlan.name : "Premium",
+            price: defaultPlan ? defaultPlan.price : 900,
+            startDate: TODAY_ISO,
+            durationMonths: defaultPlan ? defaultPlan.durationMonths : 6,
+            endDate: addMonthsISO(TODAY_ISO, defaultPlan ? defaultPlan.durationMonths : 6),
+            paymentMethod: "Carte bancaire",
+            paymentStatus: "Payé",
+            notes: "",
+            replaceActive: false
+          });
+        }
+      }, [isOpen, mode, initialSub, members, plans]);
+
+      if (!isOpen) return null;
+
+      const activeSubForMember = mode === "add"
+        ? subscriptions.find((s) => s.memberId === form.memberId && computeSubscriptionStatus(s) === "Actif")
+        : null;
+
+      function handlePlanChange(planName) {
+        const found = plans.find((p) => p.name === planName);
+        if (found) {
+          setForm((prev) => ({
+            ...prev,
+            planName: found.name,
+            price: found.price,
+            durationMonths: found.durationMonths,
+            endDate: addMonthsISO(prev.startDate, found.durationMonths)
+          }));
+        }
+      }
+
+      function handleStartDateChange(newStart) {
+        setForm((prev) => ({
+          ...prev,
+          startDate: newStart,
+          endDate: addMonthsISO(newStart, prev.durationMonths)
+        }));
+      }
+
+      function handleDurationChange(newDuration) {
+        const dur = Math.max(1, parseInt(newDuration, 10) || 1);
+        setForm((prev) => ({
+          ...prev,
+          durationMonths: dur,
+          endDate: addMonthsISO(prev.startDate, dur)
+        }));
+      }
+
+      function validate() {
+        const nextErrors = {};
+        if (!form.memberId) nextErrors.memberId = "Veuillez sélectionner un membre.";
+        if (!form.planName) nextErrors.planName = "Veuillez choisir une formule.";
+        if (!form.price || Number(form.price) <= 0) nextErrors.price = "Le prix doit être supérieur à 0 DH.";
+        if (!form.startDate) nextErrors.startDate = "La date de début est requise.";
+        if (!form.endDate) nextErrors.endDate = "La date d'expiration est requise.";
+        if (form.startDate && form.endDate && form.endDate <= form.startDate) {
+          nextErrors.endDate = "La date d'expiration doit être postérieure au début.";
+        }
+        if (activeSubForMember && !form.replaceActive) {
+          nextErrors.duplicate = "Ce membre possède déjà un abonnement actif. Cochez l'option ci-dessous pour le remplacer.";
+        }
+        setErrors(nextErrors);
+        return Object.keys(nextErrors).length === 0;
+      }
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!validate()) return;
+        onSave(form, activeSubForMember ? activeSubForMember.id : null);
+      }
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
+          <div className="w-full max-w-2xl bg-surface-card border border-outline-strong rounded-lg overflow-hidden my-auto">
+            <header className="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+              <div>
+                <h2 id="sub-modal-title" data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                  {mode === "edit" ? "Modifier l'abonnement" : "Nouvel abonnement"}
+                </h2>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  Associez une formule à un membre et configurez le règlement.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer"
+                className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+              >
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </header>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              {activeSubForMember && (
+                <div className="p-gutter-md rounded-md bg-warning-container border border-warning/30 space-y-2">
+                  <div className="flex items-start gap-2 text-on-warning-container">
+                    <Icon name="AlertTriangle" className="w-4 h-4 mt-0.5 shrink-0" />
+                    <p data-design-text-token="body-sm" className="font-body text-body-sm">
+                      Ce membre a déjà un abonnement actif ({activeSubForMember.planName} jusqu'au {formatDateFr(activeSubForMember.endDate)}).
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-2 text-on-surface cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.replaceActive}
+                      onChange={(e) => setForm({ ...form, replaceActive: e.target.checked })}
+                      className="rounded bg-surface-secondary border-outline-strong text-primary focus:ring-primary"
+                    />
+                    <span data-design-text-token="label-md" className="font-label text-label-md">
+                      Remplacer et archiver l'abonnement actif existant
+                    </span>
+                  </label>
+                  {errors.duplicate && (
+                    <p className="text-on-danger-container text-label-sm">{errors.duplicate}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Membre *</label>
+                  <select
+                    value={form.memberId}
+                    disabled={mode === "edit"}
+                    onChange={(e) => setForm({ ...form, memberId: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary disabled:opacity-60"
+                  >
+                    <option value="">Sélectionner un membre</option>
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.firstName} {m.lastName} ({m.id})
+                      </option>
+                    ))}
+                  </select>
+                  {errors.memberId && <p className="mt-1 text-on-danger-container text-label-sm">{errors.memberId}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Type d'abonnement *</label>
+                  <select
+                    value={form.planName}
+                    onChange={(e) => handlePlanChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    {plans.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.name} — {formatPriceDH(p.price)} ({p.durationMonths} mois)
+                      </option>
+                    ))}
+                  </select>
+                  {errors.planName && <p className="mt-1 text-on-danger-container text-label-sm">{errors.planName}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Prix personnalisé (DH) *</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.price && <p className="mt-1 text-on-danger-container text-label-sm">{errors.price}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Durée (mois) *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="36"
+                    value={form.durationMonths}
+                    onChange={(e) => handleDurationChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Date de début *</label>
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => handleStartDateChange(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.startDate && <p className="mt-1 text-on-danger-container text-label-sm">{errors.startDate}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Date d'expiration *</label>
+                  <input
+                    type="date"
+                    value={form.endDate}
+                    onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                  {errors.endDate && <p className="mt-1 text-on-danger-container text-label-sm">{errors.endDate}</p>}
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Mode de paiement *</label>
+                  <select
+                    value={form.paymentMethod}
+                    onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    <option value="Espèces">Espèces</option>
+                    <option value="Carte bancaire">Carte bancaire</option>
+                    <option value="Virement bancaire">Virement bancaire</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Statut du paiement *</label>
+                  <select
+                    value={form.paymentStatus}
+                    onChange={(e) => setForm({ ...form, paymentStatus: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    <option value="Payé">Payé (Actif si dates valides)</option>
+                    <option value="En attente">En attente</option>
+                    <option value="Échoué">Échoué</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Notes</label>
+                <textarea
+                  rows="2"
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  placeholder="Informations complémentaires, remises, remarques..."
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <footer className="pt-gutter-md border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded bg-surface-secondary border border-outline-strong text-label-lg text-on-surface hover:bg-surface-hover"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg font-semibold hover:bg-primary"
+                >
+                  {mode === "edit" ? "Enregistrer les modifications" : "Créer l'abonnement"}
+                </button>
+              </footer>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function RenewModal({ isOpen, subscription, member, plans, onClose, onConfirm }) {
+      const [planName, setPlanName] = useState("Premium");
+      const [durationMonths, setDurationMonths] = useState(6);
+      const [price, setPrice] = useState(900);
+      const [startDate, setStartDate] = useState(TODAY_ISO);
+      const [paymentMethod, setPaymentMethod] = useState("Carte bancaire");
+      const [paymentStatus, setPaymentStatus] = useState("Payé");
+
+      useEffect(() => {
+        if (!isOpen || !subscription) return;
+        const currentPlan = plans.find((p) => p.name === subscription.planName) || plans[0];
+        const nextStart = subscription.endDate >= TODAY_ISO ? subscription.endDate : TODAY_ISO;
+        setPlanName(currentPlan.name);
+        setDurationMonths(currentPlan.durationMonths);
+        setPrice(currentPlan.price);
+        setStartDate(nextStart);
+        setPaymentMethod(subscription.paymentMethod || "Carte bancaire");
+        setPaymentStatus("Payé");
+      }, [isOpen, subscription, plans]);
+
+      if (!isOpen || !subscription) return null;
+
+      const newEndDate = addMonthsISO(startDate, durationMonths);
+
+      function handleSelectPlan(name) {
+        const found = plans.find((p) => p.name === name);
+        if (found) {
+          setPlanName(found.name);
+          setDurationMonths(found.durationMonths);
+          setPrice(found.price);
+        }
+      }
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="renew-modal-title">
+          <div className="w-full max-w-lg bg-surface-card border border-outline-strong rounded-lg overflow-hidden my-auto">
+            <header className="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+              <div>
+                <h2 id="renew-modal-title" data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                  Renouveler l'abonnement
+                </h2>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  {member ? `${member.firstName} ${member.lastName}` : subscription.memberId} — L'historique sera conservé.
+                </p>
+              </div>
+              <button type="button" onClick={onClose} aria-label="Fermer" className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </header>
+
+            <div className="p-gutter-lg space-y-gutter-md">
+              <div className="p-gutter-md rounded-md bg-surface-secondary border border-outline flex items-center justify-between">
+                <div>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">Abonnement actuel</p>
+                  <p data-design-text-token="title-sm" className="font-headline text-title-sm text-on-surface mt-0.5">
+                    {subscription.planName} • {formatPriceDH(subscription.price)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">Expire le</p>
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface tabular-nums">
+                    {formatDateFr(subscription.endDate)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Nouvelle formule</label>
+                  <select
+                    value={planName}
+                    onChange={(e) => handleSelectPlan(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    {plans.map((p) => (
+                      <option key={p.id} value={p.name}>{p.name} ({formatPriceDH(p.price)})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Durée (mois)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="36"
+                    value={durationMonths}
+                    onChange={(e) => setDurationMonths(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Date de reprise</label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Mode de paiement</label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    <option value="Carte bancaire">Carte bancaire</option>
+                    <option value="Espèces">Espèces</option>
+                    <option value="Virement bancaire">Virement bancaire</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="p-gutter-md rounded-md bg-primary-container/50 border border-primary/40 flex items-center justify-between">
+                <div>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">Nouvelle expiration</p>
+                  <p data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tabular-nums">
+                    {formatDateFr(newEndDate)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">Total à régler</p>
+                  <p data-design-text-token="headline-md" className="font-display text-headline-md text-on-primary-container tabular-nums">
+                    {formatPriceDH(price)}
+                  </p>
+                </div>
+              </div>
+
+              <footer className="pt-gutter-sm border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded bg-surface-secondary border border-outline-strong text-label-lg text-on-surface hover:bg-surface-hover"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onConfirm({
+                    planName,
+                    durationMonths,
+                    price,
+                    startDate,
+                    endDate: newEndDate,
+                    paymentMethod,
+                    paymentStatus
+                  })}
+                  className="inline-flex items-center gap-2 px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg font-semibold hover:bg-primary"
+                >
+                  <Icon name="RefreshCw" className="w-4 h-4" />
+                  <span>Confirmer le renouvellement</span>
+                </button>
+              </footer>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PlanModal({ isOpen, mode, initialPlan, onClose, onSave }) {
+      const [form, setForm] = useState({
+        name: "",
+        price: 300,
+        durationMonths: 1,
+        access: "",
+        featuresText: "",
+        status: "Disponible",
+        featured: false
+      });
+      const [error, setError] = useState("");
+
+      useEffect(() => {
+        if (!isOpen) return;
+        setError("");
+        if (mode === "edit" && initialPlan) {
+          setForm({
+            name: initialPlan.name,
+            price: initialPlan.price,
+            durationMonths: initialPlan.durationMonths,
+            access: initialPlan.access,
+            featuresText: (initialPlan.features || []).join("\n"),
+            status: initialPlan.status,
+            featured: Boolean(initialPlan.featured)
+          });
+        } else {
+          setForm({
+            name: "",
+            price: 350,
+            durationMonths: 1,
+            access: "Accès complet à la salle",
+            featuresText: "Accès illimité 7j/7\nVestiaires inclus",
+            status: "Disponible",
+            featured: false
+          });
+        }
+      }, [isOpen, mode, initialPlan]);
+
+      if (!isOpen) return null;
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!form.name.trim() || !form.access.trim() || Number(form.price) <= 0) {
+          setError("Veuillez renseigner un nom, un accès et un tarif valide.");
+          return;
+        }
+        onSave({
+          ...form,
+          features: form.featuresText.split("\n").map((s) => s.trim()).filter(Boolean)
+        });
+      }
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80 overflow-y-auto" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg bg-surface-card border border-outline-strong rounded-lg overflow-hidden my-auto">
+            <header className="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                {mode === "edit" ? `Modifier la formule ${initialPlan?.name}` : "Créer une formule"}
+              </h2>
+              <button type="button" onClick={onClose} aria-label="Fermer" className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary">
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </header>
+
+            <form onSubmit={handleSubmit} className="p-gutter-lg space-y-gutter-md">
+              {error && <p className="text-on-danger-container text-label-sm">{error}</p>}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Nom de la formule *</label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Tarif (DH) *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.price}
+                    onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Durée (mois) *</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.durationMonths}
+                    onChange={(e) => setForm({ ...form, durationMonths: Number(e.target.value) })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface tabular-nums focus:outline-none focus:border-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-label-md text-on-surface mb-1.5">Disponibilité</label>
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                  >
+                    <option value="Disponible">Disponible</option>
+                    <option value="Indisponible">Indisponible</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Résumé d'accès *</label>
+                <input
+                  type="text"
+                  value={form.access}
+                  onChange={(e) => setForm({ ...form, access: e.target.value })}
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block font-label text-label-md text-on-surface mb-1.5">Avantages (1 par ligne)</label>
+                <textarea
+                  rows="3"
+                  value={form.featuresText}
+                  onChange={(e) => setForm({ ...form, featuresText: e.target.value })}
+                  className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <footer className="pt-gutter-sm border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button type="button" onClick={onClose} className="px-gutter-md py-2 rounded bg-surface-secondary border border-outline-strong text-label-lg text-on-surface hover:bg-surface-hover">
+                  Annuler
+                </button>
+                <button type="submit" className="px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg font-semibold hover:bg-primary">
+                  Enregistrer
+                </button>
+              </footer>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    function ConfirmModal({ isOpen, title, message, confirmLabel, onClose, onConfirm }) {
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md bg-surface-card border border-outline-strong rounded-lg p-gutter-lg space-y-gutter-md">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-10 h-10 rounded-md bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
+                <Icon name="AlertTriangle" className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">{title}</h3>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted mt-1">{message}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline">
+              <button type="button" onClick={onClose} className="px-gutter-md py-2 rounded bg-surface-secondary border border-outline-strong text-label-md text-on-surface hover:bg-surface-hover">
+                Annuler
+              </button>
+              <button type="button" onClick={onConfirm} className="px-gutter-md py-2 rounded bg-danger text-on-primary-deep font-label text-label-md font-semibold hover:opacity-90">
+                {confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. SUBSCRIPTION DETAIL VIEW (/subscriptions/:id)
+    // =========================================================================
+    function SubscriptionDetailView({ subscription, member, memberHistory, isAdmin, onBack, onEdit, onRenew, onCancel, onMarkPaid, onPrint }) {
+      const computedStatus = computeSubscriptionStatus(subscription);
+      const remainingDays = getRemainingDays(subscription.endDate);
+
+      return (
+        <div className="space-y-gutter-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div className="flex items-center gap-gutter-md">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-2 px-3 py-2 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover font-label text-label-md"
+              >
+                <Icon name="ArrowLeft" className="w-4 h-4" />
+                <span>Retour aux abonnements</span>
+              </button>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface">
+                    Abonnement {subscription.id}
+                  </h2>
+                  <SubscriptionStatusBadge status={computedStatus} />
+                </div>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                  Détails de la formule, paiements et historique du membre.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={onPrint}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-secondary border border-outline-strong text-on-surface hover:bg-surface-hover font-label text-label-md"
+              >
+                <Icon name="Printer" className="w-4 h-4" />
+                <span>Imprimer les détails</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onEdit(subscription)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-secondary border border-outline-strong text-on-surface hover:bg-surface-hover font-label text-label-md"
+              >
+                <Icon name="Pencil" className="w-4 h-4" />
+                <span>Modifier</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onRenew(subscription)}
+                className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep hover:bg-primary font-label text-label-md font-semibold"
+              >
+                <Icon name="RefreshCw" className="w-4 h-4" />
+                <span>Renouveler</span>
+              </button>
+              {isAdmin && computedStatus !== "Annulé" && (
+                <button
+                  type="button"
+                  onClick={() => onCancel(subscription)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-danger-container text-on-danger-container hover:opacity-90 font-label text-label-md"
+                >
+                  <Icon name="Ban" className="w-4 h-4" />
+                  <span>Annuler</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+            <article className="bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+              <div className="flex items-center gap-gutter-md">
+                <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-title-md font-bold">
+                  {member ? getInitials(member.firstName, member.lastName) : "GM"}
+                </div>
+                <div>
+                  <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                    {member ? `${member.firstName} ${member.lastName}` : subscription.memberId}
+                  </h3>
+                  <p data-design-text-token="mono-sm" className="font-mono text-mono-sm text-on-surface-muted">
+                    {subscription.memberId}
+                  </p>
+                </div>
+              </div>
+              {member && (
+                <div className="space-y-2 pt-gutter-sm border-t border-outline">
+                  <div className="flex items-center gap-2 text-body-sm text-on-surface-muted">
+                    <Icon name="Mail" className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{member.email}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-body-sm text-on-surface-muted tabular-nums">
+                    <Icon name="Phone" className="w-4 h-4 shrink-0" />
+                    <span>{member.phone}</span>
+                  </div>
+                </div>
+              )}
+            </article>
+
+            <article className="lg:col-span-2 bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+              <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                Informations de l'abonnement
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-sm border-t border-outline">
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Formule</p>
+                  <p className="font-headline text-title-sm text-on-primary-container mt-1">{subscription.planName}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Tarif</p>
+                  <p className="font-headline text-title-sm text-on-surface tabular-nums mt-1">{formatPriceDH(subscription.price)}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Début</p>
+                  <p className="font-body text-body-md text-on-surface tabular-nums mt-1">{formatDateFr(subscription.startDate)}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Expiration</p>
+                  <p className="font-body text-body-md text-on-surface tabular-nums mt-1">{formatDateFr(subscription.endDate)}</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-sm border-t border-outline">
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Jours restants</p>
+                  <p className="font-headline text-title-sm text-on-surface tabular-nums mt-1">
+                    {computedStatus === "Annulé" ? "—" : remainingDays > 0 ? `${remainingDays} jours` : "Expiré"}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Mode de paiement</p>
+                  <p className="font-body text-body-md text-on-surface mt-1">{subscription.paymentMethod}</p>
+                </div>
+                <div>
+                  <p className="font-label text-label-sm text-on-surface-muted">Statut paiement</p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <PaymentStatusBadge status={subscription.paymentStatus} />
+                    {subscription.paymentStatus !== "Payé" && computedStatus !== "Annulé" && (
+                      <button
+                        type="button"
+                        onClick={() => onMarkPaid(subscription.id)}
+                        className="px-2 py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm hover:opacity-90"
+                      >
+                        Encaisser
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {subscription.notes && (
+                <div className="pt-gutter-sm border-t border-outline">
+                  <p className="font-label text-label-sm text-on-surface-muted">Notes</p>
+                  <p className="font-body text-body-sm text-on-surface mt-1">{subscription.notes}</p>
+                </div>
+              )}
+            </article>
+          </div>
+
+          <article className="bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+            <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+              Historique des abonnements du membre ({memberHistory.length})
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-secondary border-b border-outline">
+                  <tr>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">ID</th>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">Formule</th>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">Prix</th>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">Période</th>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">Paiement</th>
+                    <th className="px-3 py-2.5 font-label text-label-sm text-on-surface-muted uppercase">Statut</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {memberHistory.map((item) => (
+                    <tr key={item.id} className="hover:bg-surface-secondary/50">
+                      <td className="px-3 py-2.5 font-mono text-mono-sm text-on-surface-muted">{item.id}</td>
+                      <td className="px-3 py-2.5 font-label text-label-md text-on-surface">{item.planName}</td>
+                      <td className="px-3 py-2.5 font-body text-body-sm text-on-surface tabular-nums">{formatPriceDH(item.price)}</td>
+                      <td className="px-3 py-2.5 font-body text-body-sm text-on-surface-muted tabular-nums">
+                        {formatDateFr(item.startDate)} → {formatDateFr(item.endDate)}
+                      </td>
+                      <td className="px-3 py-2.5 font-body text-body-sm text-on-surface-muted">
+                        {item.paymentMethod} (<PaymentStatusBadge status={item.paymentStatus} />)
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <SubscriptionStatusBadge status={computeSubscriptionStatus(item)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. MAIN APP: SUBSCRIPTIONS MODULE
+    // =========================================================================
+    function App() {
+      const [activeNav, setActiveNav] = useState("subscriptions");
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [userRole, setUserRole] = useState("ADMIN");
+      const [unreadCount, setUnreadCount] = useState(3);
+
+      const [members, setMembers] = useState(() => safeLoad(MEMBERS_STORAGE_KEY, INITIAL_MEMBERS));
+      const [plans, setPlans] = useState(() => safeLoad(PLANS_STORAGE_KEY, INITIAL_PLANS));
+      const [subscriptions, setSubscriptions] = useState(() => safeLoad(SUBS_STORAGE_KEY, INITIAL_SUBSCRIPTIONS));
+
+      // Filters & Sorting
+      const [searchQuery, setSearchQuery] = useState("");
+      const [statusFilter, setStatusFilter] = useState("Tous");
+      const [planFilter, setPlanFilter] = useState("Tous");
+      const [paymentFilter, setPaymentFilter] = useState("Tous");
+      const [expirationFilter, setExpirationFilter] = useState("Toutes les dates");
+      const [sortBy, setSortBy] = useState("dateDesc");
+      const [currentPage, setCurrentPage] = useState(1);
+      const pageSize = 6;
+
+      // UI States
+      const [selectedSubId, setSelectedSubId] = useState(null);
+      const [openMenuId, setOpenMenuId] = useState(null);
+      const [subModal, setSubModal] = useState({ open: false, mode: "add", sub: null });
+      const [renewModal, setRenewModal] = useState({ open: false, sub: null });
+      const [planModal, setPlanModal] = useState({ open: false, mode: "edit", plan: null });
+      const [confirmModal, setConfirmModal] = useState({ open: false, type: null, sub: null });
+      const [exportMenuOpen, setExportMenuOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      useEffect(() => { safeSave(SUBS_STORAGE_KEY, subscriptions); }, [subscriptions]);
+      useEffect(() => { safeSave(PLANS_STORAGE_KEY, plans); }, [plans]);
+      useEffect(() => { safeSave(MEMBERS_STORAGE_KEY, members); }, [members]);
+
+      function showToast(message, type = "success") {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3600);
+      }
+
+      const memberMap = useMemo(() => {
+        const map = {};
+        members.forEach((m) => { map[m.id] = m; });
+        return map;
+      }, [members]);
+
+      // Dynamic KPI calculations (anchored to SaaS baseline + live delta)
+      const kpis = useMemo(() => {
+        let active = 0;
+        let expired = 0;
+        let expiringSoon = 0;
+        let pending = 0;
+        let cancelled = 0;
+
+        subscriptions.forEach((s) => {
+          const st = computeSubscriptionStatus(s);
+          if (st === "Actif") {
+            active += 1;
+            const days = getRemainingDays(s.endDate);
+            if (days >= 0 && days <= 7) expiringSoon += 1;
+          } else if (st === "Expiré") {
+            expired += 1;
+          } else if (st === "En attente") {
+            pending += 1;
+          } else if (st === "Annulé") {
+            cancelled += 1;
+          }
+        });
+
+        const baseOffsetTotal = 1248 - INITIAL_SUBSCRIPTIONS.length;
+        const baseOffsetActive = 986 - 7;
+        const baseOffsetExpired = 42 - 2;
+        const baseOffsetSoon = 28 - 2;
+
+        return {
+          totalDisplay: (baseOffsetTotal + subscriptions.length).toLocaleString("fr-FR").replace(/\u202f/g, " "),
+          activeDisplay: (baseOffsetActive + active).toLocaleString("fr-FR").replace(/\u202f/g, " "),
+          expiredDisplay: (baseOffsetExpired + expired).toLocaleString("fr-FR").replace(/\u202f/g, " "),
+          soonDisplay: (baseOffsetSoon + expiringSoon).toLocaleString("fr-FR").replace(/\u202f/g, " "),
+          counts: {
+            Tous: subscriptions.length,
+            Actif: active,
+            "En attente": pending,
+            Expiré: expired,
+            Annulé: cancelled
+          }
+        };
+      }, [subscriptions]);
+
+      // Filtered & Sorted Subscriptions
+      const filteredSubs = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        return subscriptions
+          .filter((s) => {
+            const st = computeSubscriptionStatus(s);
+            const m = memberMap[s.memberId];
+            const memberName = m ? `${m.firstName} ${m.lastName}`.toLowerCase() : "";
+
+            if (q && !memberName.includes(q) && !s.id.toLowerCase().includes(q) && !s.planName.toLowerCase().includes(q)) {
+              return false;
+            }
+            if (statusFilter !== "Tous" && st !== statusFilter) return false;
+            if (planFilter !== "Tous" && s.planName !== planFilter) return false;
+            if (paymentFilter !== "Tous" && s.paymentMethod !== paymentFilter) return false;
+
+            const days = getRemainingDays(s.endDate);
+            if (expirationFilter === "Expirent cette semaine" && !(days >= 0 && days <= 7 && st === "Actif")) return false;
+            if (expirationFilter === "Expirent ce mois" && !(days >= 0 && days <= 30 && st === "Actif")) return false;
+            if (expirationFilter === "Déjà expirés" && !(st === "Expiré" || days < 0)) return false;
+
+            return true;
+          })
+          .sort((a, b) => {
+            if (sortBy === "dateDesc") return b.startDate.localeCompare(a.startDate);
+            if (sortBy === "dateAsc") return a.startDate.localeCompare(b.startDate);
+            if (sortBy === "priceAsc") return Number(a.price) - Number(b.price);
+            if (sortBy === "priceDesc") return Number(b.price) - Number(a.price);
+            return 0;
+          });
+      }, [subscriptions, memberMap, searchQuery, statusFilter, planFilter, paymentFilter, expirationFilter, sortBy]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredSubs.length / pageSize));
+      const paginatedSubs = useMemo(() => {
+        const start = (currentPage - 1) * pageSize;
+        return filteredSubs.slice(start, start + pageSize);
+      }, [filteredSubs, currentPage]);
+
+      useEffect(() => {
+        setCurrentPage(1);
+      }, [searchQuery, statusFilter, planFilter, paymentFilter, expirationFilter, sortBy]);
+
+      function syncMemberSubscription(memberId, planName, startDate, endDate, status) {
+        setMembers((prev) => prev.map((m) =>
+          m.id === memberId ? { ...m, plan: planName, startDate, endDate, status } : m
+        ));
+      }
+
+      function handleSaveSubscription(form, replaceSubId) {
+        if (subModal.mode === "edit" && subModal.sub) {
+          const updated = {
+            ...subModal.sub,
+            planName: form.planName,
+            price: Number(form.price),
+            durationMonths: Number(form.durationMonths),
+            startDate: form.startDate,
+            endDate: form.endDate,
+            paymentMethod: form.paymentMethod,
+            paymentStatus: form.paymentStatus,
+            notes: form.notes
+          };
+          setSubscriptions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+          syncMemberSubscription(updated.memberId, updated.planName, updated.startDate, updated.endDate, computeSubscriptionStatus(updated));
+          showToast(`Abonnement ${updated.id} mis à jour avec succès.`);
+        } else {
+          const newId = `SUB-${2050 + subscriptions.length}`;
+          const newSub = {
+            id: newId,
+            memberId: form.memberId,
+            planName: form.planName,
+            price: Number(form.price),
+            durationMonths: Number(form.durationMonths),
+            startDate: form.startDate,
+            endDate: form.endDate,
+            paymentMethod: form.paymentMethod,
+            paymentStatus: form.paymentStatus,
+            paymentDate: TODAY_ISO,
+            cancelled: false,
+            notes: form.notes
+          };
+          setSubscriptions((prev) => {
+            const next = replaceSubId
+              ? prev.map((s) => (s.id === replaceSubId ? { ...s, cancelled: true, notes: `${s.notes || ""} (Remplacé par ${newId})`.trim() } : s))
+              : prev;
+            return [newSub, ...next];
+          });
+          syncMemberSubscription(newSub.memberId, newSub.planName, newSub.startDate, newSub.endDate, computeSubscriptionStatus(newSub));
+          showToast(`Nouvel abonnement ${newId} créé.`);
+        }
+        setSubModal({ open: false, mode: "add", sub: null });
+      }
+
+      function handleConfirmRenew(renewData) {
+        const oldSub = renewModal.sub;
+        if (!oldSub) return;
+        const newId = `SUB-${2050 + subscriptions.length}`;
+        const renewedSub = {
+          id: newId,
+          memberId: oldSub.memberId,
+          planName: renewData.planName,
+          price: Number(renewData.price),
+          durationMonths: Number(renewData.durationMonths),
+          startDate: renewData.startDate,
+          endDate: renewData.endDate,
+          paymentMethod: renewData.paymentMethod,
+          paymentStatus: renewData.paymentStatus,
+          paymentDate: TODAY_ISO,
+          cancelled: false,
+          notes: `Renouvellement de ${oldSub.id}.`
+        };
+        setSubscriptions((prev) => [renewedSub, ...prev]);
+        syncMemberSubscription(oldSub.memberId, renewedSub.planName, renewedSub.startDate, renewedSub.endDate, computeSubscriptionStatus(renewedSub));
+        setRenewModal({ open: false, sub: null });
+        if (selectedSubId === oldSub.id) setSelectedSubId(newId);
+        showToast(`Renouvellement ${newId} confirmé. Historique conservé.`);
+      }
+
+      function handleMarkPaid(subId) {
+        setSubscriptions((prev) => prev.map((s) => {
+          if (s.id !== subId) return s;
+          const updated = { ...s, paymentStatus: "Payé", paymentDate: TODAY_ISO };
+          syncMemberSubscription(s.memberId, s.planName, s.startDate, s.endDate, computeSubscriptionStatus(updated));
+          return updated;
+        }));
+        setOpenMenuId(null);
+        showToast("Paiement enregistré et abonnement activé.");
+      }
+
+      function handleConfirmAction() {
+        const { type, sub } = confirmModal;
+        if (!sub) return;
+        if (type === "cancel") {
+          setSubscriptions((prev) => prev.map((s) => (s.id === sub.id ? { ...s, cancelled: true } : s)));
+          showToast(`Abonnement ${sub.id} annulé.`, "info");
+        } else if (type === "delete") {
+          setSubscriptions((prev) => prev.filter((s) => s.id !== sub.id));
+          if (selectedSubId === sub.id) setSelectedSubId(null);
+          showToast(`Abonnement ${sub.id} supprimé.`);
+        }
+        setConfirmModal({ open: false, type: null, sub: null });
+      }
+
+      function handleSavePlan(planData) {
+        if (planModal.mode === "edit" && planModal.plan) {
+          setPlans((prev) => prev.map((p) => (p.id === planModal.plan.id ? { ...p, ...planData } : p)));
+          showToast(`Formule ${planData.name} mise à jour.`);
+        } else {
+          const newPlan = {
+            id: `PLAN-${Date.now()}`,
+            icon: "CreditCard",
+            ...planData
+          };
+          setPlans((prev) => [...prev, newPlan]);
+          showToast(`Nouvelle formule ${planData.name} créée.`);
+        }
+        setPlanModal({ open: false, mode: "edit", plan: null });
+      }
+
+      function handleExportCSV(scope) {
+        let count = filteredSubs.length;
+        if (scope === "Actifs") count = filteredSubs.filter((s) => computeSubscriptionStatus(s) === "Actif").length;
+        if (scope === "Expirés") count = filteredSubs.filter((s) => computeSubscriptionStatus(s) === "Expiré").length;
+        setExportMenuOpen(false);
+        showToast(`Export CSV (${scope}) prêt — ${count} abonnement(s) exporté(s).`);
+      }
+
+      const selectedSub = subscriptions.find((s) => s.id === selectedSubId) || null;
+      const isAdmin = userRole === "ADMIN";
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={(id) => {
+              setActiveNav(id);
+              setSelectedSubId(null);
+            }}
+            mobileOpen={mobileMenuOpen}
+            onCloseMobile={() => setMobileMenuOpen(false)}
+          />
+
+          <div className="flex-1 min-w-0 lg:pl-sidebar-width flex flex-col min-h-screen">
+            <Topbar
+              onOpenMobile={() => setMobileMenuOpen(true)}
+              globalSearch={searchQuery}
+              onGlobalSearchChange={setSearchQuery}
+              onNotificationClick={() => {
+                setUnreadCount(0);
+                showToast("2 abonnements expirent cette semaine.", "info");
+              }}
+              unreadCount={unreadCount}
+              breadcrumbTail="Subscriptions"
+              pageTitle="Gestion des abonnements"
+              userRole={userRole}
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-lg space-y-gutter-lg max-w-[1440px] w-full mx-auto">
+              {selectedSub ? (
+                <SubscriptionDetailView
+                  subscription={selectedSub}
+                  member={memberMap[selectedSub.memberId]}
+                  memberHistory={subscriptions.filter((s) => s.memberId === selectedSub.memberId)}
+                  isAdmin={isAdmin}
+                  onBack={() => setSelectedSubId(null)}
+                  onEdit={(sub) => setSubModal({ open: true, mode: "edit", sub })}
+                  onRenew={(sub) => setRenewModal({ open: true, sub })}
+                  onCancel={(sub) => setConfirmModal({ open: true, type: "cancel", sub })}
+                  onMarkPaid={handleMarkPaid}
+                  onPrint={() => showToast(`Fiche d'abonnement ${selectedSub.id} prête pour impression.`)}
+                />
+              ) : (
+                <>
+                  {/* PAGE HEADER */}
+                  <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+                    <div>
+                      <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">
+                        Gestion des abonnements
+                      </h2>
+                      <p data-design-text-token="body-md" className="font-body text-body-md text-on-surface-muted mt-0.5">
+                        Gérez les formules, les abonnements et les renouvellements de vos membres.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-gutter-sm">
+                      {/* Role Switcher for RBAC verification */}
+                      <div className="inline-flex items-center p-1 rounded-md bg-surface-secondary border border-outline">
+                        <button
+                          type="button"
+                          onClick={() => setUserRole("ADMIN")}
+                          className={`px-2.5 py-1 rounded font-label text-label-sm transition-colors ${
+                            isAdmin ? "bg-primary-deep text-on-primary-deep font-semibold" : "text-on-surface-muted hover:text-on-surface"
+                          }`}
+                        >
+                          Admin
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setUserRole("RECEPTIONIST")}
+                          className={`px-2.5 py-1 rounded font-label text-label-sm transition-colors ${
+                            !isAdmin ? "bg-primary-deep text-on-primary-deep font-semibold" : "text-on-surface-muted hover:text-on-surface"
+                          }`}
+                        >
+                          Réceptionniste
+                        </button>
+                      </div>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          disabled={!isAdmin}
+                          onClick={() => setExportMenuOpen((v) => !v)}
+                          title={!isAdmin ? "Export réservé aux administrateurs" : "Exporter les abonnements"}
+                          className={`inline-flex items-center gap-2 px-gutter-md py-2 rounded border font-label text-label-lg transition-colors ${
+                            isAdmin
+                              ? "bg-surface-secondary border-outline-strong text-on-surface hover:bg-surface-hover"
+                              : "bg-surface-secondary/50 border-outline text-on-surface-muted opacity-50 cursor-not-allowed"
+                          }`}
+                        >
+                          <Icon name="Download" className="w-4 h-4" />
+                          <span>Exporter</span>
+                        </button>
+                        {exportMenuOpen && isAdmin && (
+                          <div className="absolute right-0 mt-2 w-56 rounded-md bg-surface-secondary border border-outline-strong py-1 z-40 shadow-lg">
+                            <button type="button" onClick={() => handleExportCSV("Tous")} className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-hover">
+                              Exporter la sélection (CSV)
+                            </button>
+                            <button type="button" onClick={() => handleExportCSV("Actifs")} className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-hover">
+                              Abonnements actifs (CSV)
+                            </button>
+                            <button type="button" onClick={() => handleExportCSV("Expirés")} className="w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-hover">
+                              Abonnements expirés (CSV)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        data-component-id="button-primary"
+                        data-component-type="button"
+                        data-component-variant="primary"
+                        type="button"
+                        onClick={() => setSubModal({ open: true, mode: "add", sub: null })}
+                        className="inline-flex items-center gap-2 px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg font-semibold hover:bg-primary transition-colors"
+                      >
+                        <Icon name="Plus" className="w-4 h-4" />
+                        <span data-design-text-token="label-lg">Nouvel abonnement</span>
+                      </button>
+                    </div>
+                  </section>
+
+                  {/* 4 STATISTICS CARDS */}
+                  <section aria-label="Statistiques des abonnements" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+                    <StatCard
+                      title="Total des abonnements"
+                      value={kpis.totalDisplay}
+                      change="+11.4%"
+                      trend="up"
+                      comparison="vs mois dernier"
+                      icon="CreditCard"
+                      accent="purple"
+                    />
+                    <StatCard
+                      title="Abonnements actifs"
+                      value={kpis.activeDisplay}
+                      change="+8.2%"
+                      trend="up"
+                      comparison="vs mois dernier"
+                      icon="CheckCircle"
+                      accent="green"
+                    />
+                    <StatCard
+                      title="Expirés"
+                      value={kpis.expiredDisplay}
+              value={kpis.expiredDisplay}
+                      change="-3.4%"
+                      trend="down"
+                      comparison="vs mois dernier"
+                      icon="AlertCircle"
+                      accent="red"
+                    />
+                    <StatCard
+                      title="Expirent bientôt"
+                      value={kpis.soonDisplay}
+                      change="+4.1%"
+                      trend="up"
+                      comparison="dans les 7 jours"
+                      icon="Clock"
+                      accent="blue"
+                    />
+                  </section>
+
+                  {/* SUBSCRIPTION PLANS SECTION */}
+                  <section aria-label="Formules d'abonnement" className="gm-reveal gm-delay-3 space-y-gutter-md">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                      <div>
+                        <h3 data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                          Formules d'abonnement
+                        </h3>
+                        <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                          Tarifs mensuels et accès configurables pour votre salle.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!isAdmin}
+                        onClick={() => setPlanModal({ open: true, mode: "add", plan: null })}
+                        title={!isAdmin ? "Réservé aux administrateurs" : "Créer une nouvelle formule"}
+                        className={`inline-flex items-center gap-2 px-3 py-2 rounded border font-label text-label-md transition-colors ${
+                          isAdmin
+                            ? "bg-surface-secondary border-outline-strong text-on-surface hover:bg-surface-hover"
+                            : "bg-surface-secondary/50 border-outline text-on-surface-muted opacity-50 cursor-not-allowed"
+                        }`}
+                      >
+                        <Icon name="Plus" className="w-4 h-4" />
+                        <span>Créer une formule</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+                      {plans.map((plan) => (
+                        <PlanCard
+                          key={plan.id}
+                          plan={plan}
+                          isAdmin={isAdmin}
+                          onEditPlan={(p) => setPlanModal({ open: true, mode: "edit", plan: p })}
+                        />
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* EXPIRATION DETECTION & EXPIRING SOON ALERTS */}
+                  <section aria-label="Alertes d'expiration" className="gm-reveal gm-delay-4 grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+                    <article className="bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+                      <div className="flex items-center justify-between gap-gutter-sm">
+                        <div className="flex items-center gap-gutter-sm">
+                          <div className="w-9 h-9 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                            <Icon name="Clock" className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                              Arrivent à expiration (7 jours)
+                            </h3>
+                            <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                              Abonnements actifs proches de l'échéance.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStatusFilter("Actif");
+                            setExpirationFilter("Expirent cette semaine");
+                          }}
+                          className="px-2.5 py-1 rounded bg-surface-secondary border border-outline-strong font-label text-label-sm text-on-surface hover:bg-surface-hover"
+                        >
+                          Filtrer
+                        </button>
+                      </div>
+
+                      <div className="divide-y divide-outline">
+                        {subscriptions
+                          .filter((s) => computeSubscriptionStatus(s) === "Actif" && getRemainingDays(s.endDate) >= 0 && getRemainingDays(s.endDate) <= 7)
+                          .slice(0, 3)
+                          .map((sub) => {
+                            const m = memberMap[sub.memberId];
+                            const days = getRemainingDays(sub.endDate);
+                            return (
+                              <div key={sub.id} className="py-2.5 flex items-center justify-between gap-gutter-sm">
+                                <div className="min-w-0">
+                                  <p className="font-body text-body-md text-on-surface font-medium truncate">
+                                    {m ? `${m.firstName} ${m.lastName}` : sub.memberId}
+                                  </p>
+                                  <p className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                    {sub.planName} • Expire le {formatDateFr(sub.endDate)} ({days} j)
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setRenewModal({ open: true, sub })}
+                                  className="px-2.5 py-1.5 rounded bg-primary-container text-on-primary-container font-label text-label-sm font-semibold hover:opacity-90 shrink-0"
+                                >
+                                  Renouveler
+                                </button>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </article>
+
+                    <article className="bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+                      <div className="flex items-center justify-between gap-gutter-sm">
+                        <div className="flex items-center gap-gutter-sm">
+                          <div className="w-9 h-9 rounded-md bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
+                            <Icon name="AlertCircle" className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <h3 data-design-text-token="title-md" className="font-headline text-title-md text-on-surface">
+                              Abonnements expirés détectés
+                            </h3>
+                            <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                              Détection automatique des échéances dépassées.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStatusFilter("Expiré");
+                            setExpirationFilter("Déjà expirés");
+                          }}
+                          className="px-2.5 py-1 rounded bg-surface-secondary border border-outline-strong font-label text-label-sm text-on-surface hover:bg-surface-hover"
+                        >
+                          Voir tout
+                        </button>
+                      </div>
+
+                      <div className="divide-y divide-outline">
+                        {subscriptions
+                          .filter((s) => computeSubscriptionStatus(s) === "Expiré")
+                          .slice(0, 3)
+                          .map((sub) => {
+                            const m = memberMap[sub.memberId];
+                            return (
+                              <div key={sub.id} className="py-2.5 flex items-center justify-between gap-gutter-sm">
+                                <div className="min-w-0">
+                                  <p className="font-body text-body-md text-on-surface font-medium truncate">
+                                    {m ? `${m.firstName} ${m.lastName}` : sub.memberId}
+                                  </p>
+                                  <p className="font-body text-body-sm text-on-danger-container tabular-nums">
+                                    {sub.planName} • Expiré le {formatDateFr(sub.endDate)}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setRenewModal({ open: true, sub })}
+                                  className="px-2.5 py-1.5 rounded bg-primary-deep text-on-primary-deep font-label text-label-sm font-semibold hover:bg-primary shrink-0"
+                                >
+                                  Renouveler
+                                </button>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </article>
+                  </section>
+
+                  {/* SUBSCRIPTIONS TABLE & FILTERS */}
+                  <section aria-label="Liste des abonnements" className="bg-surface-card border border-outline rounded-lg overflow-hidden">
+                    <div className="p-gutter-lg border-b border-outline space-y-gutter-md">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+                        <div>
+                          <h3 data-design-text-token="title-lg" className="font-headline text-title-lg text-on-surface">
+                            Liste des abonnements
+                          </h3>
+                          <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                            Suivi des adhésions, paiements et dates d'expiration.
+                          </p>
+                        </div>
+
+                        {/* Status Tabs */}
+                        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-md bg-surface-secondary border border-outline">
+                          {["Tous", "Actif", "En attente", "Expiré", "Annulé"].map((tab) => {
+                            const isActive = statusFilter === tab;
+                            return (
+                              <button
+                                key={tab}
+                                type="button"
+                                onClick={() => setStatusFilter(tab)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded font-label text-label-sm transition-colors ${
+                                  isActive
+                                    ? "bg-primary-deep text-on-primary-deep font-semibold"
+                                    : "text-on-surface-muted hover:text-on-surface"
+                                }`}
+                              >
+                                <span>{tab}</span>
+                                <span className={`px-1.5 py-0.5 rounded-full text-[11px] tabular-nums ${
+                                  isActive ? "bg-surface/30 text-on-primary-deep" : "bg-surface-card text-on-surface-muted"
+                                }`}>
+                                  {kpis.counts[tab] ?? 0}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Search + Dropdown Filters */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm">
+                        <div className="relative">
+                          <span className="absolute left-3 top-2.5 text-on-surface-muted pointer-events-none">
+                            <Icon name="Search" className="w-4 h-4" />
+                          </span>
+                          <input
+                            type="search"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Rechercher un membre..."
+                            className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary"
+                          />
+                        </div>
+
+                        <select
+                          aria-label="Filtrer par formule"
+                          value={planFilter}
+                          onChange={(e) => setPlanFilter(e.target.value)}
+                          className="px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                        >
+                          <option value="Tous">Formule : Toutes</option>
+                          {plans.map((p) => (
+                            <option key={p.id} value={p.name}>{p.name}</option>
+                          ))}
+                        </select>
+
+                        <select
+                          aria-label="Filtrer par mode de paiement"
+                          value={paymentFilter}
+                          onChange={(e) => setPaymentFilter(e.target.value)}
+                          className="px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                        >
+                          <option value="Tous">Paiement : Tous</option>
+                          <option value="Espèces">Espèces</option>
+                          <option value="Carte bancaire">Carte bancaire</option>
+                          <option value="Virement bancaire">Virement bancaire</option>
+                        </select>
+
+                        <select
+                          aria-label="Filtrer par expiration"
+                          value={expirationFilter}
+                          onChange={(e) => setExpirationFilter(e.target.value)}
+                          className="px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                        >
+                          <option value="Toutes les dates">Toutes les dates</option>
+                          <option value="Expirent cette semaine">Expirent cette semaine</option>
+                          <option value="Expirent ce mois">Expirent ce mois</option>
+                          <option value="Déjà expirés">Déjà expirés</option>
+                        </select>
+
+                        <select
+                          aria-label="Trier les abonnements"
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value)}
+                          className="px-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface focus:outline-none focus:border-primary"
+                        >
+                          <option value="dateDesc">Tri : Date récente</option>
+                          <option value="dateAsc">Tri : Date ancienne</option>
+                          <option value="priceAsc">Tri : Prix croissant</option>
+                          <option value="priceDesc">Tri : Prix décroissant</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {paginatedSubs.length === 0 ? (
+                      <div className="p-10 text-center space-y-2">
+                        <p className="font-headline text-title-md text-on-surface">Aucun abonnement trouvé</p>
+                        <p className="font-body text-body-sm text-on-surface-muted">Modifiez vos filtres pour afficher les résultats.</p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery("");
+                            setStatusFilter("Tous");
+                            setPlanFilter("Tous");
+                            setPaymentFilter("Tous");
+                            setExpirationFilter("Toutes les dates");
+                          }}
+                          className="mt-2 px-gutter-md py-1.5 rounded bg-surface-secondary border border-outline-strong text-label-md text-on-surface hover:bg-surface-hover"
+                        >
+                          Réinitialiser les filtres
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead className="bg-surface-secondary border-b border-outline">
+                            <tr>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Membre</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Formule</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Prix</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Début</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Expiration</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Mode de paiement</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Statut</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3 text-right">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Actions</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-outline">
+                            {paginatedSubs.map((sub) => {
+                              const member = memberMap[sub.memberId];
+                              const fullName = member ? `${member.firstName} ${member.lastName}` : sub.memberId;
+                              const initials = member ? getInitials(member.firstName, member.lastName) : "GM";
+                              const computedStatus = computeSubscriptionStatus(sub);
+                              const remainingDays = getRemainingDays(sub.endDate);
+                              const isMenuOpen = openMenuId === sub.id;
+
+                              return (
+                                <tr key={sub.id} className="hover:bg-surface-secondary/70 transition-colors duration-state-change ease-state-change">
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedSubId(sub.id)}
+                                      className="flex items-center gap-gutter-sm text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                                    >
+                                      <div className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm font-semibold shrink-0">
+                                        {initials}
+                                      </div>
+                                      <div>
+                                        <p data-design-text-token="body-md" className="font-body text-body-md text-on-surface font-medium group-hover:text-on-primary-container transition-colors">
+                                          {fullName}
+                                        </p>
+                                        <p data-design-text-token="mono-sm" className="font-mono text-mono-sm text-on-surface-muted">
+                                          {sub.id}
+                                        </p>
+                                      </div>
+                                    </button>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="label-md" className="font-label text-label-md text-on-surface px-2 py-0.5 rounded bg-surface-secondary border border-outline">
+                                      {sub.planName}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface font-medium tabular-nums">
+                                      {formatPriceDH(sub.price)}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                      {formatDateFr(sub.startDate)}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <div className="flex flex-col">
+                                      <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                        {formatDateFr(sub.endDate)}
+                                      </span>
+                                      {computedStatus === "Actif" && remainingDays >= 0 && remainingDays <= 7 && (
+                                        <span className="font-label text-[11px] text-on-warning-container tabular-nums">
+                                          Dans {remainingDays} j
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <div className="flex flex-col">
+                                      <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+                                        {sub.paymentMethod}
+                                      </span>
+                                      <PaymentStatusBadge status={sub.paymentStatus} />
+                                    </div>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <SubscriptionStatusBadge status={computedStatus} />
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap text-right relative">
+                                    <button
+                                      type="button"
+                                      onClick={() => setOpenMenuId(isMenuOpen ? null : sub.id)}
+                                      aria-label={`Actions pour ${fullName}`}
+                                      aria-expanded={isMenuOpen}
+                                      className="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                                    >
+                                      <Icon name="MoreVertical" className="w-4 h-4" />
+                                    </button>
+
+                                    {isMenuOpen && (
+                                      <div role="menu" className="absolute right-4 top-11 z-40 w-48 bg-surface-secondary border border-outline-strong rounded-md py-1 text-left shadow-lg">
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => { setSelectedSubId(sub.id); setOpenMenuId(null); }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="Eye" className="w-4 h-4 text-on-surface-muted" />
+                                          <span>Voir les détails</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => { setRenewModal({ open: true, sub }); setOpenMenuId(null); }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="RefreshCw" className="w-4 h-4 text-on-primary-container" />
+                                          <span>Renouveler</span>
+                                        </button>
+                                        {sub.paymentStatus !== "Payé" && computedStatus !== "Annulé" && (
+                                          <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => handleMarkPaid(sub.id)}
+                                            className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-success-container hover:bg-surface-hover"
+                                          >
+                                            <Icon name="CheckCircle" className="w-4 h-4" />
+                                            <span>Enregistrer paiement</span>
+                                          </button>
+                                        )}
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => { setSubModal({ open: true, mode: "edit", sub }); setOpenMenuId(null); }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="Pencil" className="w-4 h-4 text-on-surface-muted" />
+                                          <span>Modifier</span>
+                                        </button>
+                                        {isAdmin && computedStatus !== "Annulé" && (
+                                          <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => { setConfirmModal({ open: true, type: "cancel", sub }); setOpenMenuId(null); }}
+                                            className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-warning-container hover:bg-surface-hover"
+                                          >
+                                            <Icon name="Ban" className="w-4 h-4" />
+                                            <span>Annuler</span>
+                                          </button>
+                                        )}
+                                        {isAdmin && (
+                                          <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => { setConfirmModal({ open: true, type: "delete", sub }); setOpenMenuId(null); }}
+                                            className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-danger-container hover:bg-danger-container/50"
+                                          >
+                                            <Icon name="Trash2" className="w-4 h-4" />
+                                            <span>Supprimer</span>
+                                          </button>
+                                        )}
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {/* Pagination */}
+                    <footer className="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                      <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                        Affichage de {filteredSubs.length === 0 ? 0 : (currentPage - 1) * pageSize + 1} à {Math.min(currentPage * pageSize, filteredSubs.length)} sur {filteredSubs.length} abonnements
+                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={currentPage === 1}
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Précédent
+                        </button>
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            type="button"
+                            onClick={() => setCurrentPage(page)}
+                            className={`w-8 h-8 rounded font-label text-label-md tabular-nums ${
+                              currentPage === page
+                                ? "bg-primary-deep text-on-primary-deep font-semibold"
+                                : "bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={currentPage === totalPages}
+                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Suivant
+                        </button>
+                      </div>
+                    </footer>
+                  </section>
+                </>
+              )}
+            </main>
+          </div>
+
+          <SubscriptionModal
+            isOpen={subModal.open}
+            mode={subModal.mode}
+            initialSub={subModal.sub}
+            members={members}
+            plans={plans}
+            subscriptions={subscriptions}
+            onClose={() => setSubModal({ open: false, mode: "add", sub: null })}
+            onSave={handleSaveSubscription}
+          />
+
+          <RenewModal
+            isOpen={renewModal.open}
+            subscription={renewModal.sub}
+            member={renewModal.sub ? memberMap[renewModal.sub.memberId] : null}
+            plans={plans}
+            onClose={() => setRenewModal({ open: false, sub: null })}
+            onConfirm={handleConfirmRenew}
+          />
+
+          <PlanModal
+            isOpen={planModal.open}
+            mode={planModal.mode}
+            initialPlan={planModal.plan}
+            onClose={() => setPlanModal({ open: false, mode: "edit", plan: null })}
+            onSave={handleSavePlan}
+          />
+
+          <ConfirmModal
+            isOpen={confirmModal.open}
+            title={confirmModal.type === "cancel" ? "Annuler l'abonnement ?" : "Supprimer l'abonnement ?"}
+            message={
+              confirmModal.type === "cancel"
+                ? `L'abonnement ${confirmModal.sub?.id} passera au statut Annulé tout en restant dans l'historique.`
+                : `Cette action supprimera définitivement l'enregistrement ${confirmModal.sub?.id}.`
+            }
+            confirmLabel={confirmModal.type === "cancel" ? "Confirmer l'annulation" : "Supprimer"}
+            onClose={() => setConfirmModal({ open: false, type: null, sub: null })}
+            onConfirm={handleConfirmAction}
+          />
+
+          {toast && (
+            <div
+              role="status"
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-lg bg-surface-secondary border border-outline-strong shadow-lg"
+            >
+              <Icon
+                name={toast.type === "info" ? "Info" : "CheckCircle2"}
+                className={`w-4 h-4 ${toast.type === "info" ? "text-on-info-container" : "text-on-success-container"}`}
+              />
+              <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface">
+                {toast.message}
+              </span>
+            </div>
+          )}
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, [role='button'], tr")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "3px",
+              backgroundColor: "#8B5CF6",
+              border: "1.5px solid #F8FAFC",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.8)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+
+
+</body></html>

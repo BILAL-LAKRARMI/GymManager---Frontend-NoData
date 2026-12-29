@@ -1,0 +1,2109 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Gestion des membres</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.18s; }
+    .gm-delay-2 { animation-delay: 0.45s; }
+    .gm-delay-3 { animation-delay: 0.72s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // =========================================================================
+    // 1. DEMO DATA & STORAGE SERVICE (Separated cleanly from UI)
+    // =========================================================================
+    const STORAGE_KEY = "gymmanager_members_v1";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const SUBSCRIPTION_PLANS = {
+      Basic: { durationMonths: 1, price: "300 DH" },
+      Standard: { durationMonths: 3, price: "800 DH" },
+      Premium: { durationMonths: 6, price: "1 500 DH" },
+      VIP: { durationMonths: 12, price: "2 800 DH" }
+    };
+
+    const INITIAL_MEMBERS = [
+      {
+        id: "MEM-1048",
+        firstName: "Youssef",
+        lastName: "Benali",
+        email: "youssef.benali@atlasmail.ma",
+        phone: "+212 6 61 48 92 10",
+        birthDate: "1994-05-14",
+        address: "18 Rue Sebta, Quartier Gautier, Casablanca",
+        gender: "Homme",
+        plan: "Premium",
+        startDate: "2026-12-28",
+        endDate: "2027-06-28",
+        status: "Actif",
+        payments: [
+          { id: "PAY-901", date: "28 déc. 2026", amount: "1 500 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Inscription validée", detail: "Formule Premium (6 mois) activée.", time: "28 déc. 2026" },
+          { title: "Badge d'accès généré", detail: "Carte RFID #4821 attribuée à l'accueil.", time: "28 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1047",
+        firstName: "Salma",
+        lastName: "El Fassi",
+        email: "salma.elfassi@casanet.ma",
+        phone: "+212 6 63 21 09 45",
+        birthDate: "1997-09-22",
+        address: "42 Boulevard d'Anfa, Casablanca",
+        gender: "Femme",
+        plan: "VIP",
+        startDate: "2026-12-27",
+        endDate: "2027-12-27",
+        status: "Actif",
+        payments: [
+          { id: "PAY-899", date: "27 déc. 2026", amount: "2 800 DH", method: "Virement", status: "Payé" }
+        ],
+        activities: [
+          { title: "Abonnement VIP renouvelé", detail: "Renouvellement annuel confirmé.", time: "27 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1046",
+        firstName: "Mehdi",
+        lastName: "Tazi",
+        email: "m.tazi@outlook.fr",
+        phone: "+212 6 70 15 33 82",
+        birthDate: "1991-11-03",
+        address: "9 Avenue Fal Ould Oumeir, Agdal, Rabat",
+        gender: "Homme",
+        plan: "Standard",
+        startDate: "2026-12-25",
+        endDate: "2027-03-25",
+        status: "En attente",
+        payments: [
+          { id: "PAY-894", date: "25 déc. 2026", amount: "800 DH", method: "Chèque", status: "En attente" }
+        ],
+        activities: [
+          { title: "Dossier en attente", detail: "Vérification du certificat médical en cours.", time: "25 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1045",
+        firstName: "Camille",
+        lastName: "Laurent",
+        email: "camille.laurent@gmail.com",
+        phone: "+212 6 55 89 41 20",
+        birthDate: "1996-02-19",
+        address: "14 Rue Ibnou Batouta, Marrakech",
+        gender: "Femme",
+        plan: "Basic",
+        startDate: "2026-12-22",
+        endDate: "2027-01-22",
+        status: "Actif",
+        payments: [
+          { id: "PAY-887", date: "22 déc. 2026", amount: "300 DH", method: "Espèces", status: "Payé" }
+        ],
+        activities: [
+          { title: "Séance d'essai complétée", detail: "Cours collectif Pilates avec Coach Nadia.", time: "22 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1044",
+        firstName: "Omar",
+        lastName: "Berrada",
+        email: "omar.berrada@rabatfit.ma",
+        phone: "+212 6 62 77 18 90",
+        birthDate: "1989-07-08",
+        address: "31 Avenue Mohammed VI, Tanger",
+        gender: "Homme",
+        plan: "Standard",
+        startDate: "2026-09-19",
+        endDate: "2026-12-19",
+        status: "Expiré",
+        payments: [
+          { id: "PAY-810", date: "19 sept. 2026", amount: "800 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Abonnement expiré", detail: "Relance SMS envoyée pour renouvellement.", time: "19 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1043",
+        firstName: "Kenza",
+        lastName: "Chraibi",
+        email: "kenza.chraibi@menara.ma",
+        phone: "+212 6 64 12 67 04",
+        birthDate: "1998-03-11",
+        address: "7 Rue des Lilas, Maarif, Casablanca",
+        gender: "Femme",
+        plan: "Premium",
+        startDate: "2026-11-15",
+        endDate: "2027-05-15",
+        status: "Actif",
+        payments: [
+          { id: "PAY-852", date: "15 nov. 2026", amount: "1 500 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Séance coachée", detail: "Bilan forme mensuel effectué.", time: "10 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1042",
+        firstName: "Amine",
+        lastName: "Idrissi",
+        email: "amine.idrissi@gmail.com",
+        phone: "+212 6 68 34 55 19",
+        birthDate: "1993-08-29",
+        address: "25 Rue Oued Ziz, Agdal, Rabat",
+        gender: "Homme",
+        plan: "VIP",
+        startDate: "2026-10-10",
+        endDate: "2027-10-10",
+        status: "Actif",
+        payments: [
+          { id: "PAY-834", date: "10 oct. 2026", amount: "2 800 DH", method: "Virement", status: "Payé" }
+        ],
+        activities: [
+          { title: "Accès Spa & Coaching", detail: "4 séances individuelles réservées.", time: "18 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1041",
+        firstName: "Nadia",
+        lastName: "Bennani",
+        email: "nadia.bennani@atlas.ma",
+        phone: "+212 6 71 90 23 11",
+        birthDate: "1995-01-27",
+        address: "55 Avenue Hassan II, Fès",
+        gender: "Femme",
+        plan: "Basic",
+        startDate: "2026-12-14",
+        endDate: "2027-01-14",
+        status: "En attente",
+        payments: [
+          { id: "PAY-879", date: "14 déc. 2026", amount: "300 DH", method: "Espèces", status: "En attente" }
+        ],
+        activities: [
+          { title: "Pré-inscription en ligne", detail: "Paiement à finaliser à l'accueil.", time: "14 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1040",
+        firstName: "Hamza",
+        lastName: "Alaoui",
+        email: "hamza.alaoui@yahoo.fr",
+        phone: "+212 6 60 44 81 73",
+        birthDate: "1990-12-02",
+        address: "12 Rue Al Mansour, Guéliz, Marrakech",
+        gender: "Homme",
+        plan: "Standard",
+        startDate: "2026-11-01",
+        endDate: "2027-02-01",
+        status: "Actif",
+        payments: [
+          { id: "PAY-841", date: "01 nov. 2026", amount: "800 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Présence enregistrée", detail: "Entrée salle musculation à 18h15.", time: "26 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1039",
+        firstName: "Sara",
+        lastName: "Kettani",
+        email: "sara.kettani@casafit.ma",
+        phone: "+212 6 65 03 99 41",
+        birthDate: "1999-06-17",
+        address: "3 Rue Abou Al Mahassine, Racine, Casablanca",
+        gender: "Femme",
+        plan: "Premium",
+        startDate: "2026-06-12",
+        endDate: "2026-12-12",
+        status: "Expiré",
+        payments: [
+          { id: "PAY-765", date: "12 juin 2026", amount: "1 500 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Abonnement expiré", detail: "Dernière visite enregistrée le 11 déc.", time: "12 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1038",
+        firstName: "Tariq",
+        lastName: "Ziani",
+        email: "tariq.ziani@outlook.com",
+        phone: "+212 6 69 51 28 60",
+        birthDate: "1992-04-05",
+        address: "88 Avenue des FAR, Casablanca",
+        gender: "Homme",
+        plan: "VIP",
+        startDate: "2026-12-05",
+        endDate: "2027-12-05",
+        status: "Actif",
+        payments: [
+          { id: "PAY-868", date: "05 déc. 2026", amount: "2 800 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Programme personnalisé", detail: "Plan force & nutrition créé par Coach Amine.", time: "08 déc. 2026" }
+        ]
+      },
+      {
+        id: "MEM-1037",
+        firstName: "Imane",
+        lastName: "Benchekroun",
+        email: "imane.benchekroun@gmail.com",
+        phone: "+212 6 66 72 14 38",
+        birthDate: "1995-10-30",
+        address: "19 Rue de la Liberté, Tanger",
+        gender: "Femme",
+        plan: "Standard",
+        startDate: "2026-12-01",
+        endDate: "2027-03-01",
+        status: "Actif",
+        payments: [
+          { id: "PAY-861", date: "01 déc. 2026", amount: "800 DH", method: "Carte bancaire", status: "Payé" }
+        ],
+        activities: [
+          { title: "Cours collectif", detail: "Inscription validée pour Yoga Flow.", time: "24 déc. 2026" }
+        ]
+      }
+    ];
+
+    function loadMembersFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        // Sandboxed srcdoc iframes may block localStorage
+      }
+      return INITIAL_MEMBERS;
+    }
+
+    function saveMembersToStorage(list) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        // Ignore storage errors in sandboxed preview
+      }
+    }
+
+    function formatDateFr(isoStr) {
+      if (!isoStr) return "—";
+      const months = ["janv.", "fév.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      return `${day} ${months[monthIdx] || ""} ${year}`;
+    }
+
+    function addMonthsISO(isoStr, monthsToAdd) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr + "T00:00:00");
+      if (isNaN(d.getTime())) return "";
+      d.setMonth(d.getMonth() + monthsToAdd);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getInitials(firstName, lastName) {
+      return `${(firstName || "").charAt(0)}${(lastName || "").charAt(0)}`.toUpperCase() || "GM";
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER (Matches Dashboard.html)
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR (Verbatim from Dashboard.html)
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep text-on-primary-deep flex items-center justify-center">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span data-design-text-token="title-md" className="font-headline text-title-md text-on-surface tracking-tight">
+                      GymManager
+                    </span>
+                    <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                      Admin SaaS
+                    </span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Fermer le menu"
+                  className="lg:hidden p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full flex items-center gap-gutter-md px-gutter-md py-2.5 rounded-md font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span data-design-text-token="label-lg">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold shrink-0">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface truncate">
+                    {SHARED_SHELL.admin.name}
+                  </p>
+                  <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted truncate">
+                    {SHARED_SHELL.admin.role}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span data-design-text-token="label-md">Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile, globalSearch, onGlobalSearchChange, onNotificationClick, unreadCount, breadcrumbTail, pageTitle }) {
+      const formattedDate = "Lundi 28 déc. 2026";
+
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              aria-label="Ouvrir le menu de navigation"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-outline text-on-surface hover:bg-surface-hover"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-gutter-xs text-on-surface-muted">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm">Home</span>
+                <span aria-hidden="true">/</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-primary-container">{breadcrumbTail}</span>
+              </div>
+              <h1 data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface truncate">
+                {pageTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="hidden md:flex items-center relative w-64">
+              <span className="absolute left-3 text-on-surface-muted pointer-events-none">
+                <Icon name="Search" className="w-4 h-4" />
+              </span>
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                placeholder="Rechercher un membre, email..."
+                aria-label="Rechercher un membre"
+                className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="hidden xl:flex items-center gap-gutter-xs px-gutter-md py-2 rounded bg-surface-secondary border border-outline text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-primary-container" />
+              <span data-design-text-token="label-md" className="font-label text-label-md tabular-nums">
+                {formattedDate}
+              </span>
+            </div>
+
+            <button
+              data-component-id="button-icon"
+              data-component-type="button"
+              data-component-variant="icon"
+              type="button"
+              onClick={onNotificationClick}
+              aria-label={`Notifications (${unreadCount} non lues)`}
+              className="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary text-on-surface-muted border border-outline hover:text-on-surface hover:bg-surface-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span
+                  data-component-id="badge-dot"
+                  data-component-type="badge"
+                  data-component-variant="dot"
+                  role="status"
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-surface-secondary"
+                />
+              )}
+            </button>
+
+            <div className="flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline">
+              <div className="w-9 h-9 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-md font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden sm:block text-left">
+                <p data-design-text-token="label-md" className="font-label text-label-md text-on-surface">
+                  {SHARED_SHELL.admin.name}
+                </p>
+                <p data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted">
+                  Admin
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. REUSABLE STAT CARD & STATUS BADGE
+    // =========================================================================
+    function StatCard({ title, value, change, trend, comparison, icon, accent }) {
+      const accentStyles = {
+        purple: "bg-primary-container text-on-primary-container",
+        green: "bg-success-container text-on-success-container",
+        red: "bg-danger-container text-on-danger-container",
+        blue: "bg-info-container text-on-info-container"
+      };
+
+      const isPositive = trend === "up";
+      const trendBadgeClass = isPositive
+        ? "bg-success-container text-on-success-container"
+        : "bg-danger-container text-on-danger-container";
+
+      return (
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          className="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-card-hover ease-card-hover hover:-translate-y-0.5 hover:border-outline-strong"
+        >
+          <header className="flex items-start justify-between gap-gutter-md">
+            <div className="min-w-0">
+              <h3 data-design-text-token="label-md" className="font-label text-label-md text-on-surface-muted">
+                {title}
+              </h3>
+              <p data-design-text-token="headline-lg" className="font-display text-headline-lg text-on-surface tabular-nums whitespace-nowrap mt-gutter-xs">
+                {value}
+              </p>
+            </div>
+            <div className={`w-11 h-11 rounded-md flex items-center justify-center shrink-0 ${accentStyles[accent]}`}>
+              <Icon name={icon} className="w-5 h-5" />
+            </div>
+          </header>
+
+          <div className="flex items-center gap-gutter-sm">
+            <span
+              data-design-text-token="label-sm"
+              className={`inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full font-label text-label-sm tabular-nums ${trendBadgeClass}`}
+            >
+              <Icon name={isPositive ? "TrendingUp" : "TrendingDown"} className="w-3.5 h-3.5" />
+              {change}
+            </span>
+            <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted">
+              {comparison}
+            </span>
+          </div>
+        </article>
+      );
+    }
+
+    function StatusBadge({ status }) {
+      const styles = {
+        "Actif": {
+          variant: "success",
+          wrap: "bg-success-container text-on-success-container",
+          dot: "bg-success"
+        },
+        "En attente": {
+          variant: "warning",
+          wrap: "bg-warning-container text-on-warning-container",
+          dot: "bg-warning"
+        },
+        "Expiré": {
+          variant: "error",
+          wrap: "bg-danger-container text-on-danger-container",
+          dot: "bg-danger"
+        }
+      };
+      const cfg = styles[status] || styles["Actif"];
+
+      return (
+        <span
+          data-component-id={`badge-${cfg.variant}`}
+          data-component-type="badge"
+          data-component-variant={cfg.variant}
+          role="status"
+          className={`inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full font-label text-label-sm ${cfg.wrap}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${cfg.dot}`} aria-hidden="true" />
+          <span data-design-text-token="label-sm">{status}</span>
+        </span>
+      );
+    }
+
+    // =========================================================================
+    // 5. ADD / EDIT MEMBER MODAL (French validation & auto-expiration)
+    // =========================================================================
+    function MemberFormModal({ isOpen, mode, initialMember, onClose, onSubmit }) {
+      const [form, setForm] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        birthDate: "",
+        address: "",
+        gender: "Homme",
+        plan: "Premium",
+        startDate: "2026-12-28",
+        endDate: "2027-06-28",
+        status: "Actif"
+      });
+      const [errors, setErrors] = useState({});
+
+      useEffect(() => {
+        if (!isOpen) return;
+        if (mode === "edit" && initialMember) {
+          setForm({
+            firstName: initialMember.firstName || "",
+            lastName: initialMember.lastName || "",
+            email: initialMember.email || "",
+            phone: initialMember.phone || "",
+            birthDate: initialMember.birthDate || "",
+            address: initialMember.address || "",
+            gender: initialMember.gender || "Homme",
+            plan: initialMember.plan || "Premium",
+            startDate: initialMember.startDate || "2026-12-28",
+            endDate: initialMember.endDate || "2027-06-28",
+            status: initialMember.status || "Actif"
+          });
+        } else {
+          const today = "2026-12-28";
+          setForm({
+            firstName: "",
+            lastName: "",
+            email: "",
+            phone: "+212 6 ",
+            birthDate: "",
+            address: "",
+            gender: "Homme",
+            plan: "Premium",
+            startDate: today,
+            endDate: addMonthsISO(today, SUBSCRIPTION_PLANS["Premium"].durationMonths),
+            status: "Actif"
+          });
+        }
+        setErrors({});
+      }, [isOpen, mode, initialMember]);
+
+      if (!isOpen) return null;
+
+      const handlePlanOrStartChange = (field, value) => {
+        const next = { ...form, [field]: value };
+        const planMeta = SUBSCRIPTION_PLANS[field === "plan" ? value : next.plan];
+        if (planMeta && next.startDate) {
+          next.endDate = addMonthsISO(next.startDate, planMeta.durationMonths);
+        }
+        setForm(next);
+        if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+      };
+
+      const validate = () => {
+        const nextErrors = {};
+        if (!form.firstName.trim()) nextErrors.firstName = "Le prénom est requis.";
+        if (!form.lastName.trim()) nextErrors.lastName = "Le nom est requis.";
+        if (!form.email.trim()) {
+          nextErrors.email = "L'adresse email est requise.";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+          nextErrors.email = "Veuillez saisir une adresse email valide.";
+        }
+        const digitsOnly = form.phone.replace(/\s+/g, "");
+        if (!digitsOnly || digitsOnly.length < 9) {
+          nextErrors.phone = "Numéro de téléphone marocain invalide (ex. +212 6 61 23 45 67).";
+        }
+        if (!form.birthDate) nextErrors.birthDate = "La date de naissance est requise.";
+        if (!form.address.trim()) nextErrors.address = "L'adresse est requise.";
+        if (!form.startDate) nextErrors.startDate = "La date de début est requise.";
+        if (!form.endDate) nextErrors.endDate = "La date de fin est requise.";
+        setErrors(nextErrors);
+        return Object.keys(nextErrors).length === 0;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validate()) return;
+        onSubmit(form);
+      };
+
+      const inputCls = (hasErr) =>
+        `w-full px-3 py-2 rounded bg-surface-secondary border text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:ring-1 ${
+          hasErr ? "border-danger focus:border-danger focus:ring-danger" : "border-outline focus:border-primary focus:ring-primary"
+        }`;
+
+      return (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="member-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80"
+        >
+          <div className="bg-surface-card border border-outline-strong rounded-lg w-full max-w-2xl overflow-hidden">
+            <header className="px-gutter-lg py-gutter-md border-b border-outline flex items-center justify-between">
+              <div>
+                <h2 id="member-modal-title" data-design-text-token="headline-md" className="font-headline text-headline-md text-on-surface">
+                  {mode === "edit" ? "Modifier le membre" : "Ajouter un membre"}
+                </h2>
+                <p data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted mt-0.5">
+                  {mode === "edit"
+                    ? "Mettez à jour les informations et l'abonnement de l'adhérent."
+                    : "Remplissez la fiche adhérent. L'identifiant et la date d'expiration sont calculés automatiquement."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer la fenêtre"
+                className="p-2 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-secondary"
+              >
+                <Icon name="X" className="w-5 h-5" />
+              </button>
+            </header>
+
+            <form onSubmit={handleSubmit} noValidate className="p-gutter-lg space-y-gutter-md">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div>
+                  <label htmlFor="field-firstName" className="block font-label text-label-md text-on-surface mb-1">
+                    Prénom <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-firstName"
+                    type="text"
+                    value={form.firstName}
+                    onChange={(e) => {
+                      setForm({ ...form, firstName: e.target.value });
+                      if (errors.firstName) setErrors({ ...errors, firstName: undefined });
+                    }}
+                    placeholder="Ex. Youssef"
+                    className={inputCls(errors.firstName)}
+                  />
+                  {errors.firstName && <p className="text-label-sm text-on-danger-container mt-1">{errors.firstName}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-lastName" className="block font-label text-label-md text-on-surface mb-1">
+                    Nom <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-lastName"
+                    type="text"
+                    value={form.lastName}
+                    onChange={(e) => {
+                      setForm({ ...form, lastName: e.target.value });
+                      if (errors.lastName) setErrors({ ...errors, lastName: undefined });
+                    }}
+                    placeholder="Ex. Benali"
+                    className={inputCls(errors.lastName)}
+                  />
+                  {errors.lastName && <p className="text-label-sm text-on-danger-container mt-1">{errors.lastName}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-email" className="block font-label text-label-md text-on-surface mb-1">
+                    Email <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-email"
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => {
+                      setForm({ ...form, email: e.target.value });
+                      if (errors.email) setErrors({ ...errors, email: undefined });
+                    }}
+                    placeholder="prenom.nom@exemple.ma"
+                    className={inputCls(errors.email)}
+                  />
+                  {errors.email && <p className="text-label-sm text-on-danger-container mt-1">{errors.email}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-phone" className="block font-label text-label-md text-on-surface mb-1">
+                    Téléphone <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => {
+                      setForm({ ...form, phone: e.target.value });
+                      if (errors.phone) setErrors({ ...errors, phone: undefined });
+                    }}
+                    placeholder="+212 6 61 48 92 10"
+                    className={inputCls(errors.phone)}
+                  />
+                  {errors.phone && <p className="text-label-sm text-on-danger-container mt-1">{errors.phone}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-birthDate" className="block font-label text-label-md text-on-surface mb-1">
+                    Date de naissance <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-birthDate"
+                    type="date"
+                    value={form.birthDate}
+                    onChange={(e) => {
+                      setForm({ ...form, birthDate: e.target.value });
+                      if (errors.birthDate) setErrors({ ...errors, birthDate: undefined });
+                    }}
+                    className={inputCls(errors.birthDate)}
+                  />
+                  {errors.birthDate && <p className="text-label-sm text-on-danger-container mt-1">{errors.birthDate}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-gender" className="block font-label text-label-md text-on-surface mb-1">
+                    Genre
+                  </label>
+                  <select
+                    id="field-gender"
+                    value={form.gender}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                    className={inputCls(false)}
+                  >
+                    <option value="Homme">Homme</option>
+                    <option value="Femme">Femme</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="field-address" className="block font-label text-label-md text-on-surface mb-1">
+                  Adresse <span className="text-danger">*</span>
+                </label>
+                <input
+                  id="field-address"
+                  type="text"
+                  value={form.address}
+                  onChange={(e) => {
+                    setForm({ ...form, address: e.target.value });
+                    if (errors.address) setErrors({ ...errors, address: undefined });
+                  }}
+                  placeholder="Ex. 18 Rue Sebta, Quartier Gautier, Casablanca"
+                  className={inputCls(errors.address)}
+                />
+                {errors.address && <p className="text-label-sm text-on-danger-container mt-1">{errors.address}</p>}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div>
+                  <label htmlFor="field-plan" className="block font-label text-label-md text-on-surface mb-1">
+                    Type d'abonnement
+                  </label>
+                  <select
+                    id="field-plan"
+                    value={form.plan}
+                    onChange={(e) => handlePlanOrStartChange("plan", e.target.value)}
+                    className={inputCls(false)}
+                  >
+                    <option value="Basic">Basic (1 mois)</option>
+                    <option value="Standard">Standard (3 mois)</option>
+                    <option value="Premium">Premium (6 mois)</option>
+                    <option value="VIP">VIP (12 mois)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="field-startDate" className="block font-label text-label-md text-on-surface mb-1">
+                    Date de début <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-startDate"
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => handlePlanOrStartChange("startDate", e.target.value)}
+                    className={inputCls(errors.startDate)}
+                  />
+                  {errors.startDate && <p className="text-label-sm text-on-danger-container mt-1">{errors.startDate}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="field-endDate" className="block font-label text-label-md text-on-surface mb-1">
+                    Date de fin <span className="text-danger">*</span>
+                  </label>
+                  <input
+                    id="field-endDate"
+                    type="date"
+                    value={form.endDate}
+                    onChange={(e) => {
+                      setForm({ ...form, endDate: e.target.value });
+                      if (errors.endDate) setErrors({ ...errors, endDate: undefined });
+                    }}
+                    className={inputCls(errors.endDate)}
+                  />
+                  {errors.endDate && <p className="text-label-sm text-on-danger-container mt-1">{errors.endDate}</p>}
+                </div>
+              </div>
+
+              <footer className="pt-gutter-md border-t border-outline flex items-center justify-end gap-gutter-sm">
+                <button
+                  data-component-id="button-secondary"
+                  data-component-type="button"
+                  data-component-variant="secondary"
+                  type="button"
+                  onClick={onClose}
+                  className="px-gutter-md py-2 rounded bg-surface-secondary text-on-surface border border-outline-strong font-label text-label-lg hover:bg-surface-hover transition-colors duration-state-change"
+                >
+                  Annuler
+                </button>
+                <button
+                  data-component-id="button-primary"
+                  data-component-type="button"
+                  data-component-variant="primary"
+                  type="submit"
+                  className="px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg hover:bg-primary transition-colors duration-state-change"
+                >
+                  {mode === "edit" ? "Enregistrer les modifications" : "Ajouter le membre"}
+                </button>
+              </footer>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 6. DELETE CONFIRMATION DIALOG
+    // =========================================================================
+    function DeleteConfirmDialog({ member, onCancel, onConfirm }) {
+      if (!member) return null;
+      return (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-surface/80"
+        >
+          <div className="bg-surface-card border border-outline-strong rounded-lg w-full max-w-md p-gutter-lg space-y-gutter-md">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-10 h-10 rounded-full bg-danger-container text-on-danger-container flex items-center justify-center shrink-0">
+                <Icon name="AlertTriangle" className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 id="delete-dialog-title" className="font-headline text-headline-md text-on-surface">
+                  Supprimer ce membre ?
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-muted mt-1 text-pretty">
+                  Vous êtes sur le point de supprimer définitivement <strong className="text-on-surface">{member.firstName} {member.lastName}</strong> ({member.id}). Cette action est irréversible.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-gutter-md py-2 rounded bg-surface-secondary text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-hover"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={() => onConfirm(member.id)}
+                className="px-gutter-md py-2 rounded bg-danger text-on-danger-container font-label text-label-md font-semibold hover:opacity-90"
+              >
+                Supprimer le membre
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 7. MEMBER DETAILS VIEW (/members/:id)
+    // =========================================================================
+    function MemberDetailView({ member, onBack, onEdit, onRenew, onDelete }) {
+      const fullName = `${member.firstName} ${member.lastName}`;
+      const initials = getInitials(member.firstName, member.lastName);
+      const planMeta = SUBSCRIPTION_PLANS[member.plan] || { price: "—" };
+
+      return (
+        <div className="space-y-gutter-lg">
+          {/* Top contextual bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-gutter-sm text-label-lg font-label text-on-surface-muted hover:text-on-surface w-fit"
+            >
+              <Icon name="ArrowLeft" className="w-4 h-4" />
+              <span>Retour à la liste des membres</span>
+            </button>
+
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={() => onEdit(member)}
+                className="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-secondary text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-hover"
+              >
+                <Icon name="Pencil" className="w-4 h-4" />
+                <span>Modifier le membre</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onRenew(member)}
+                className="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-md hover:bg-primary"
+              >
+                <Icon name="RefreshCw" className="w-4 h-4" />
+                <span>Renouveler l'abonnement</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(member)}
+                className="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded bg-danger-container text-on-danger-container border border-outline font-label text-label-md hover:opacity-90"
+              >
+                <Icon name="Trash2" className="w-4 h-4" />
+                <span>Supprimer le membre</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Profile Header Card */}
+          <section className="bg-surface-card border border-outline rounded-lg p-gutter-lg flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-lg">
+            <div className="flex items-center gap-gutter-md">
+              <div className="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-headline-md font-bold shrink-0">
+                {initials}
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 className="font-headline text-headline-lg text-on-surface">{fullName}</h2>
+                  <StatusBadge status={member.status} />
+                </div>
+                <p className="font-mono text-mono-sm text-on-surface-muted mt-0.5">{member.id} • {member.gender}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md pt-gutter-md md:pt-0 border-t md:border-t-0 border-outline">
+              <div>
+                <p className="font-label text-label-sm text-on-surface-muted">Formule actuelle</p>
+                <p className="font-headline text-title-md text-on-primary-container mt-0.5">{member.plan} ({planMeta.price})</p>
+              </div>
+              <div>
+                <p className="font-label text-label-sm text-on-surface-muted">Date d'inscription</p>
+                <p className="font-body text-body-md text-on-surface tabular-nums mt-0.5">{formatDateFr(member.startDate)}</p>
+              </div>
+              <div>
+                <p className="font-label text-label-sm text-on-surface-muted">Date d'expiration</p>
+                <p className="font-body text-body-md text-on-surface tabular-nums mt-0.5">{formatDateFr(member.endDate)}</p>
+              </div>
+            </div>
+          </section>
+
+          {/* 3-Column Detail Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            {/* Contact Info */}
+            <section className="lg:col-span-4 bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+              <h3 className="font-headline text-headline-md text-on-surface">Coordonnées</h3>
+              <dl className="space-y-gutter-sm text-body-sm">
+                <div className="flex items-start gap-gutter-sm">
+                  <Icon name="Mail" className="w-4 h-4 text-on-surface-muted mt-0.5" />
+                  <div>
+                    <dt className="text-on-surface-muted font-label text-label-sm">Email</dt>
+                    <dd className="text-on-surface">{member.email}</dd>
+                  </div>
+                </div>
+                <div className="flex items-start gap-gutter-sm">
+                  <Icon name="Phone" className="w-4 h-4 text-on-surface-muted mt-0.5" />
+                  <div>
+                    <dt className="text-on-surface-muted font-label text-label-sm">Téléphone</dt>
+                    <dd className="text-on-surface tabular-nums">{member.phone}</dd>
+                  </div>
+                </div>
+                <div className="flex items-start gap-gutter-sm">
+                  <Icon name="Cake" className="w-4 h-4 text-on-surface-muted mt-0.5" />
+                  <div>
+                    <dt className="text-on-surface-muted font-label text-label-sm">Date de naissance</dt>
+                    <dd className="text-on-surface tabular-nums">{formatDateFr(member.birthDate)}</dd>
+                  </div>
+                </div>
+                <div className="flex items-start gap-gutter-sm">
+                  <Icon name="MapPin" className="w-4 h-4 text-on-surface-muted mt-0.5" />
+                  <div>
+                    <dt className="text-on-surface-muted font-label text-label-sm">Adresse</dt>
+                    <dd className="text-on-surface">{member.address}</dd>
+                  </div>
+                </div>
+              </dl>
+            </section>
+
+            {/* Payment History */}
+            <section className="lg:col-span-4 bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+              <h3 className="font-headline text-headline-md text-on-surface">Historique des paiements</h3>
+              <ul className="space-y-gutter-sm">
+                {(member.payments || []).map((pay) => (
+                  <li key={pay.id} className="p-gutter-sm rounded bg-surface-secondary border border-outline flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-label text-label-md text-on-surface tabular-nums">{pay.amount}</p>
+                      <p className="font-body text-body-sm text-on-surface-muted">{pay.method} • {pay.date}</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                      {pay.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {/* Recent Activities */}
+            <section className="lg:col-span-4 bg-surface-card border border-outline rounded-lg p-gutter-lg space-y-gutter-md">
+              <h3 className="font-headline text-headline-md text-on-surface">Activités récentes</h3>
+              <ol className="space-y-gutter-md">
+                {(member.activities || []).map((act, idx) => (
+                  <li key={idx} className="flex items-start gap-gutter-sm">
+                    <span className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" aria-hidden="true" />
+                    <div>
+                      <p className="font-label text-label-md text-on-surface">{act.title}</p>
+                      <p className="font-body text-body-sm text-on-surface-muted">{act.detail}</p>
+                      <p className="font-label text-label-sm text-on-surface-muted mt-0.5 tabular-nums">{act.time}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 8. MAIN MEMBERS PAGE APPLICATION
+    // =========================================================================
+    function MembersPage() {
+      const [activeNav, setActiveNav] = useState("members");
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [members, setMembers] = useState(loadMembersFromStorage);
+      const [searchQuery, setSearchQuery] = useState("");
+      const [statusFilter, setStatusFilter] = useState("Tous");
+      const [planFilter, setPlanFilter] = useState("Tous");
+      const [sortBy, setSortBy] = useState("name");
+      const [currentPage, setCurrentPage] = useState(1);
+      const [openMenuId, setOpenMenuId] = useState(null);
+      const [selectedMemberId, setSelectedMemberId] = useState(null);
+      const [modalState, setModalState] = useState({ open: false, mode: "add", member: null });
+      const [deleteTarget, setDeleteTarget] = useState(null);
+      const [toast, setToast] = useState(null);
+      const [unreadCount, setUnreadCount] = useState(3);
+
+      const pageSize = 8;
+
+      useEffect(() => {
+        saveMembersToStorage(members);
+      }, [members]);
+
+      const showToast = (message) => {
+        setToast(message);
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      // Counts for status tabs (inspired by reference image)
+      const statusCounts = useMemo(() => {
+        return {
+          Tous: members.length,
+          Actif: members.filter((m) => m.status === "Actif").length,
+          "En attente": members.filter((m) => m.status === "En attente").length,
+          Expiré: members.filter((m) => m.status === "Expiré").length
+        };
+      }, [members]);
+
+      // Dynamic KPI cards anchored to Dashboard baseline (1248 / 986 / 84 / 42) + live delta
+      const deltaTotal = members.length - INITIAL_MEMBERS.length;
+      const deltaActive = statusCounts.Actif - INITIAL_MEMBERS.filter((m) => m.status === "Actif").length;
+      const deltaExpired = statusCounts.Expiré - INITIAL_MEMBERS.filter((m) => m.status === "Expiré").length;
+
+      const kpiCards = [
+        {
+          title: "Total des membres",
+          value: (1248 + deltaTotal).toLocaleString("fr-FR"),
+          change: "+12.5%",
+          trend: "up",
+          comparison: "vs mois dernier",
+          icon: "Users",
+          accent: "purple"
+        },
+        {
+          title: "Membres actifs",
+          value: (986 + deltaActive).toLocaleString("fr-FR"),
+          change: "+8.2%",
+          trend: "up",
+          comparison: "vs mois dernier",
+          icon: "UserCheck",
+          accent: "green"
+        },
+        {
+          title: "Nouveaux membres ce mois",
+          value: (84 + Math.max(0, deltaTotal)).toLocaleString("fr-FR"),
+          change: "+14.0%",
+          trend: "up",
+          comparison: "vs mois dernier",
+          icon: "UserPlus",
+          accent: "blue"
+        },
+        {
+          title: "Membres expirés",
+          value: Math.max(0, 42 + deltaExpired).toLocaleString("fr-FR"),
+          change: "-3.4%",
+          trend: "down",
+          comparison: "vs mois dernier",
+          icon: "UserX",
+          accent: "red"
+        }
+      ];
+
+      // Filtered & sorted list
+      const filteredMembers = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = members.filter((m) => {
+          const fullName = `${m.firstName} ${m.lastName}`.toLowerCase();
+          const matchesSearch =
+            !q ||
+            fullName.includes(q) ||
+            m.email.toLowerCase().includes(q) ||
+            m.phone.toLowerCase().includes(q) ||
+            m.id.toLowerCase().includes(q);
+          const matchesStatus = statusFilter === "Tous" || m.status === statusFilter;
+          const matchesPlan = planFilter === "Tous" || m.plan === planFilter;
+          return matchesSearch && matchesStatus && matchesPlan;
+        });
+
+        return [...filtered].sort((a, b) => {
+          if (sortBy === "name") {
+            return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, "fr");
+          }
+          if (sortBy === "startDate") {
+            return (b.startDate || "").localeCompare(a.startDate || "");
+          }
+          if (sortBy === "endDate") {
+            return (a.endDate || "").localeCompare(b.endDate || "");
+          }
+          return 0;
+        });
+      }, [members, searchQuery, statusFilter, planFilter, sortBy]);
+
+      const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
+      const safePage = Math.min(currentPage, totalPages);
+      const paginatedMembers = filteredMembers.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+      const selectedMember = useMemo(
+        () => members.find((m) => m.id === selectedMemberId) || null,
+        [members, selectedMemberId]
+      );
+
+      // CRUD Handlers
+      const handleModalSubmit = (formData) => {
+        if (modalState.mode === "edit" && modalState.member) {
+          setMembers((prev) =>
+            prev.map((m) =>
+              m.id === modalState.member.id
+                ? {
+                    ...m,
+                    ...formData,
+                    activities: [
+                      { title: "Fiche modifiée", detail: "Informations adhérent mises à jour.", time: "À l'instant" },
+                      ...(m.activities || [])
+                    ]
+                  }
+                : m
+            )
+          );
+          showToast(`Membre ${formData.firstName} ${formData.lastName} mis à jour.`);
+        } else {
+          const nextNum = 1049 + members.length;
+          const newMember = {
+            id: `MEM-${nextNum}`,
+            ...formData,
+            status: "Actif",
+            payments: [
+              {
+                id: `PAY-${900 + members.length}`,
+                date: formatDateFr(formData.startDate),
+                amount: (SUBSCRIPTION_PLANS[formData.plan] || { price: "500 DH" }).price,
+                method: "Carte bancaire",
+                status: "Payé"
+              }
+            ],
+            activities: [
+              {
+                title: "Nouveau membre inscrit",
+                detail: `Formule ${formData.plan} activée jusqu'au ${formatDateFr(formData.endDate)}.`,
+                time: "À l'instant"
+              }
+            ]
+          };
+          setMembers((prev) => [newMember, ...prev]);
+          setCurrentPage(1);
+          showToast(`${formData.firstName} ${formData.lastName} ajouté (${newMember.id}).`);
+        }
+        setModalState({ open: false, mode: "add", member: null });
+      };
+
+      const handleRenewMember = (member) => {
+        const planMeta = SUBSCRIPTION_PLANS[member.plan] || { durationMonths: 3, price: "800 DH" };
+        const baseDate = member.endDate && member.endDate > "2026-12-28" ? member.endDate : "2026-12-28";
+        const newEndDate = addMonthsISO(baseDate, planMeta.durationMonths);
+        setMembers((prev) =>
+          prev.map((m) =>
+            m.id === member.id
+              ? {
+                  ...m,
+                  status: "Actif",
+                  endDate: newEndDate,
+                  payments: [
+                    {
+                      id: `PAY-${Math.floor(910 + Math.random() * 80)}`,
+                      date: "28 déc. 2026",
+                      amount: planMeta.price,
+                      method: "Carte bancaire",
+                      status: "Payé"
+                    },
+                    ...(m.payments || [])
+                  ],
+                  activities: [
+                    {
+                      title: "Abonnement renouvelé",
+                      detail: `Formule ${member.plan} prolongée jusqu'au ${formatDateFr(newEndDate)}.`,
+                      time: "À l'instant"
+                    },
+                    ...(m.activities || [])
+                  ]
+                }
+              : m
+          )
+        );
+        setOpenMenuId(null);
+        showToast(`Abonnement de ${member.firstName} ${member.lastName} renouvelé.`);
+      };
+
+      const handleConfirmDelete = (memberId) => {
+        const target = members.find((m) => m.id === memberId);
+        setMembers((prev) => prev.filter((m) => m.id !== memberId));
+        setDeleteTarget(null);
+        setOpenMenuId(null);
+        if (selectedMemberId === memberId) setSelectedMemberId(null);
+        if (target) showToast(`${target.firstName} ${target.lastName} supprimé.`);
+      };
+
+      const handleExportCSV = () => {
+        showToast(`Export CSV prêt (${filteredMembers.length} membre${filteredMembers.length > 1 ? "s" : ""}).`);
+      };
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={(id) => {
+              setActiveNav(id);
+              if (id === "members") setSelectedMemberId(null);
+            }}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="flex-1 lg:pl-sidebar-width flex flex-col min-w-0">
+            <Topbar
+              onOpenMobile={() => setMobileOpen(true)}
+              globalSearch={searchQuery}
+              onGlobalSearchChange={(v) => {
+                setSearchQuery(v);
+                setCurrentPage(1);
+              }}
+              onNotificationClick={() => setUnreadCount(0)}
+              unreadCount={unreadCount}
+              breadcrumbTail={selectedMember ? `Members / ${selectedMember.id}` : "Members"}
+              pageTitle="Gestion des membres"
+            />
+
+            <main className="flex-1 p-gutter-md lg:p-page-padding max-w-[1440px] w-full mx-auto space-y-gutter-lg">
+              {selectedMember ? (
+                <MemberDetailView
+                  member={selectedMember}
+                  onBack={() => setSelectedMemberId(null)}
+                  onEdit={(m) => setModalState({ open: true, mode: "edit", member: m })}
+                  onRenew={handleRenewMember}
+                  onDelete={(m) => setDeleteTarget(m)}
+                />
+              ) : (
+                <>
+                  {/* Header Section */}
+                  <section className="gm-reveal gm-delay-1 flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
+                    <div>
+                      <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg text-on-surface">
+                        Gestion des membres
+                      </h2>
+                      <p data-design-text-token="body-md" className="font-body text-body-md text-on-surface-muted mt-1 text-pretty">
+                        Gérez et suivez tous les adhérents de votre salle de sport.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-gutter-sm">
+                      <button
+                        data-component-id="button-secondary"
+                        data-component-type="button"
+                        data-component-variant="secondary"
+                        type="button"
+                        onClick={handleExportCSV}
+                        className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-surface-secondary text-on-surface border border-outline-strong font-label text-label-lg hover:bg-surface-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <Icon name="Download" className="w-4 h-4" />
+                        <span data-design-text-token="label-lg">Exporter</span>
+                      </button>
+
+                      <button
+                        data-component-id="button-primary"
+                        data-component-type="button"
+                        data-component-variant="primary"
+                        type="button"
+                        onClick={() => setModalState({ open: true, mode: "add", member: null })}
+                        className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary-deep text-on-primary-deep font-label text-label-lg hover:bg-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        <Icon name="Plus" className="w-4 h-4" />
+                        <span data-design-text-token="label-lg">Ajouter un membre</span>
+                      </button>
+                    </div>
+                  </section>
+
+                  {/* 4 KPI Statistics Cards */}
+                  <section aria-label="Statistiques des membres" className="gm-reveal gm-delay-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-lg items-stretch">
+                    {kpiCards.map((card) => (
+                      <StatCard key={card.title} {...card} />
+                    ))}
+                  </section>
+
+                  {/* Members Table Container (inspired by reference status tabs + search + dense table) */}
+                  <section
+                    data-component-id="table-interactive"
+                    data-component-type="table"
+                    data-component-variant="interactive"
+                    aria-label="Liste des membres"
+                    className="gm-reveal gm-delay-3 bg-surface-card border border-outline rounded-lg overflow-hidden"
+                  >
+                    {/* Status Tabs Row */}
+                    <div className="px-gutter-lg pt-gutter-md border-b border-outline flex flex-wrap items-center gap-gutter-md">
+                      {[
+                        { id: "Tous", label: "Tous", badgeClass: "bg-surface-secondary text-on-surface" },
+                        { id: "Actif", label: "Actif", badgeClass: "bg-success-container text-on-success-container" },
+                        { id: "En attente", label: "En attente", badgeClass: "bg-warning-container text-on-warning-container" },
+                        { id: "Expiré", label: "Expiré", badgeClass: "bg-danger-container text-on-danger-container" }
+                      ].map((tab) => {
+                        const isSelected = statusFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => {
+                              setStatusFilter(tab.id);
+                              setCurrentPage(1);
+                            }}
+                            className={`pb-3 border-b-2 flex items-center gap-2 font-label text-label-md transition-colors duration-state-change ${
+                              isSelected
+                                ? "border-primary text-on-surface"
+                                : "border-transparent text-on-surface-muted hover:text-on-surface"
+                            }`}
+                          >
+                            <span>{tab.label}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-label-sm tabular-nums ${tab.badgeClass}`}>
+                              {statusCounts[tab.id]}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Search & Filter Toolbar */}
+                    <div className="p-gutter-md lg:px-gutter-lg border-b border-outline flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-sm">
+                      <div className="relative flex-1 max-w-md">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted pointer-events-none">
+                          <Icon name="Search" className="w-4 h-4" />
+                        </span>
+                        <input
+                          type="search"
+                          value={searchQuery}
+                          onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setCurrentPage(1);
+                          }}
+                          placeholder="Rechercher un membre..."
+                          aria-label="Rechercher un membre"
+                          className="w-full pl-9 pr-3 py-2 rounded bg-surface-secondary border border-outline text-body-sm text-on-surface placeholder-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <div className="flex items-center gap-2">
+                          <label htmlFor="filter-plan" className="font-label text-label-sm text-on-surface-muted">
+                            Abonnement
+                          </label>
+                          <select
+                            id="filter-plan"
+                            value={planFilter}
+                            onChange={(e) => {
+                              setPlanFilter(e.target.value);
+                              setCurrentPage(1);
+                            }}
+                            className="pl-3 pr-8 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface font-label focus:outline-none focus:border-primary"
+                          >
+                            <option value="Tous">Tous</option>
+                            <option value="Basic">Basic</option>
+                            <option value="Standard">Standard</option>
+                            <option value="Premium">Premium</option>
+                            <option value="VIP">VIP</option>
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <label htmlFor="sort-members" className="font-label text-label-sm text-on-surface-muted">
+                            Trier par
+                          </label>
+                          <select
+                            id="sort-members"
+                            value={sortBy}
+                            onChange={(e) => setSortBy(e.target.value)}
+                            className="pl-3 pr-8 py-2 rounded bg-surface-secondary border border-outline text-label-md text-on-surface font-label focus:outline-none focus:border-primary"
+                          >
+                            <option value="name">Nom</option>
+                            <option value="startDate">Date d'inscription</option>
+                            <option value="endDate">Date d'expiration</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Data Table or Empty State */}
+                    {paginatedMembers.length === 0 ? (
+                      <div className="p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm">
+                        <div className="w-12 h-12 rounded-full bg-surface-secondary text-on-surface-muted flex items-center justify-center">
+                          <Icon name="Users" className="w-6 h-6" />
+                        </div>
+                        <p className="font-title text-title-md text-on-surface">Aucun membre trouvé</p>
+                        <p className="font-body text-body-sm text-on-surface-muted max-w-sm">
+                          Aucun adhérent ne correspond aux critères sélectionnés. Modifiez ou réinitialisez vos filtres.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery("");
+                            setStatusFilter("Tous");
+                            setPlanFilter("Tous");
+                          }}
+                          className="mt-2 px-gutter-md py-1.5 rounded bg-surface-secondary border border-outline-strong text-label-md text-on-surface hover:bg-surface-hover"
+                        >
+                          Réinitialiser les filtres
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead className="bg-surface-secondary border-b border-outline">
+                            <tr>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Membre</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Email</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Téléphone</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Abonnement</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Inscription</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Expiration</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Statut</span>
+                              </th>
+                              <th scope="col" className="px-2.5 py-3 text-right">
+                                <span data-design-text-token="label-sm" className="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Actions</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-outline">
+                            {paginatedMembers.map((member) => {
+                              const fullName = `${member.firstName} ${member.lastName}`;
+                              const initials = getInitials(member.firstName, member.lastName);
+                              const isMenuOpen = openMenuId === member.id;
+                              return (
+                                <tr
+                                  key={member.id}
+                                  className="hover:bg-surface-secondary/70 transition-colors duration-state-change ease-state-change"
+                                >
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedMemberId(member.id)}
+                                      className="flex items-center gap-gutter-sm text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                                    >
+                                      <div className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm font-semibold shrink-0">
+                                        {initials}
+                                      </div>
+                                      <div>
+                                        <p data-design-text-token="body-md" className="font-body text-body-md text-on-surface font-medium group-hover:text-on-primary-container transition-colors">
+                                          {fullName}
+                                        </p>
+                                        <p data-design-text-token="mono-sm" className="font-mono text-mono-sm text-on-surface-muted">
+                                          {member.id}
+                                        </p>
+                                      </div>
+                                    </button>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap max-w-[140px]">
+                                    <span data-design-text-token="body-sm" className="block truncate font-body text-body-sm text-on-surface-muted" title={member.email}>
+                                      {member.email}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                      {member.phone}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="label-md" className="font-label text-label-md text-on-surface px-2 py-0.5 rounded bg-surface-secondary border border-outline">
+                                      {member.plan}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                      {formatDateFr(member.startDate)}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <span data-design-text-token="body-sm" className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                                      {formatDateFr(member.endDate)}
+                                    </span>
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap">
+                                    <StatusBadge status={member.status} />
+                                  </td>
+                                  <td className="px-2.5 py-3 whitespace-nowrap text-right relative">
+                                    <button
+                                      type="button"
+                                      onClick={() => setOpenMenuId(isMenuOpen ? null : member.id)}
+                                      aria-label={`Actions pour ${fullName}`}
+                                      aria-expanded={isMenuOpen}
+                                      className="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                                    >
+                                      <Icon name="MoreVertical" className="w-4 h-4" />
+                                    </button>
+
+                                    {isMenuOpen && (
+                                      <div
+                                        role="menu"
+                                        className="absolute right-4 top-11 z-40 w-48 bg-surface-secondary border border-outline-strong rounded-md py-1 text-left shadow-lg"
+                                      >
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => {
+                                            setSelectedMemberId(member.id);
+                                            setOpenMenuId(null);
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="Eye" className="w-4 h-4 text-on-surface-muted" />
+                                          <span>Voir le profil</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => {
+                                            setModalState({ open: true, mode: "edit", member });
+                                            setOpenMenuId(null);
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="Pencil" className="w-4 h-4 text-on-surface-muted" />
+                                          <span>Modifier</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => handleRenewMember(member)}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-surface hover:bg-surface-hover"
+                                        >
+                                          <Icon name="RefreshCw" className="w-4 h-4 text-on-primary-container" />
+                                          <span>Renouveler</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => {
+                                            setDeleteTarget(member);
+                                            setOpenMenuId(null);
+                                          }}
+                                          className="w-full px-3 py-2 flex items-center gap-2 text-body-sm text-on-danger-container hover:bg-danger-container"
+                                        >
+                                          <Icon name="Trash2" className="w-4 h-4" />
+                                          <span>Supprimer</span>
+                                        </button>
+                                      </div>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+
+                    {/* Pagination Footer */}
+                    <footer className="px-gutter-lg py-gutter-md border-t border-outline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+                      <p className="font-body text-body-sm text-on-surface-muted tabular-nums">
+                        Affichage de {(safePage - 1) * pageSize + (paginatedMembers.length ? 1 : 0)} à {(safePage - 1) * pageSize + paginatedMembers.length} sur {filteredMembers.length} membres
+                      </p>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Précédent
+                        </button>
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                          <button
+                            key={pageNum}
+                            type="button"
+                            onClick={() => setCurrentPage(pageNum)}
+                            className={`w-8 h-8 rounded font-label text-label-md tabular-nums ${
+                              pageNum === safePage
+                                ? "bg-primary-deep text-on-primary-deep"
+                                : "bg-surface-secondary border border-outline text-on-surface-muted hover:text-on-surface"
+                            }`}
+                          >
+                            {pageNum}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                          className="px-3 py-1.5 rounded bg-surface-secondary border border-outline text-label-md text-on-surface disabled:opacity-40 hover:bg-surface-hover"
+                        >
+                          Suivant
+                        </button>
+                      </div>
+                    </footer>
+                  </section>
+                </>
+              )}
+            </main>
+          </div>
+
+          {/* Modals & Toast */}
+          <MemberFormModal
+            isOpen={modalState.open}
+            mode={modalState.mode}
+            initialMember={modalState.member}
+            onClose={() => setModalState({ open: false, mode: "add", member: null })}
+            onSubmit={handleModalSubmit}
+          />
+
+          <DeleteConfirmDialog
+            member={deleteTarget}
+            onCancel={() => setDeleteTarget(null)}
+            onConfirm={handleConfirmDelete}
+          />
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-success-container text-on-success-container border border-success/40 shadow-lg"
+            >
+              <Icon name="CheckCircle2" className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast}</span>
+            </div>
+          )}
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, [role='button'], tr")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "3px",
+              backgroundColor: "#8B5CF6",
+              border: "1.5px solid #F8FAFC",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.8)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<MembersPage />);
+  </script>
+
+
+</body></html>

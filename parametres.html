@@ -1,0 +1,1049 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymManager — Paramètres</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#0B0F19',
+        'primary-deep': '#7C3AED',
+        'on-primary-deep': '#FFFFFF',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0F291E',
+        'on-success-container': '#4AE176',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#2D1216',
+        'on-danger-container': '#FF8982',
+        'warning': '#F59E0B',
+        'on-warning': '#1C1002',
+        'warning-container': '#2A1F0D',
+        'on-warning-container': '#FBBF24',
+        'info': '#3B82F6',
+        'on-info': '#1E1E1E',
+        'info-container': '#13213A',
+        'on-info-container': '#93C5FD',
+        'surface': '#0B0F19',
+        'on-surface': '#F8FAFC',
+        'on-surface-muted': '#94A3B8',
+        'surface-sidebar': '#111827',
+        'surface-card': '#151D2B',
+        'surface-secondary': '#1A2233',
+        'surface-hover': '#1E293B',
+        'outline': '#1F2937',
+        'outline-strong': '#29313F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-width': '260px',
+        'topbar-height': '72px',
+        'page-padding': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'drawer-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0B0F19;
+      color: #F8FAFC;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #29313F; }
+
+    /* Slow, Smooth Page Entrance */
+    @keyframes gmSlowReveal {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.988);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .gm-reveal {
+      opacity: 0;
+      animation: gmSlowReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gm-delay-1 { animation-delay: 0.16s; }
+    .gm-delay-2 { animation-delay: 0.34s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gm-reveal {
+        opacity: 1;
+        animation: none;
+        filter: none;
+      }
+    }
+
+    /* Custom Designed SaaS Cursor (Desktop fine pointer only) */
+    @media (pointer: fine) {
+      body.gm-custom-cursor-active,
+      body.gm-custom-cursor-active * {
+        cursor: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div id="root" class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // =========================================================================
+    // 1. SHARED SHELL & SETTINGS DEFAULTS (Frontend Only)
+    // =========================================================================
+    const SETTINGS_KEY = "gymmanager_settings_v1";
+
+    const SHARED_SHELL = {
+      admin: {
+        name: "Karim El Mansouri",
+        role: "Administrateur Principal",
+        initials: "KM",
+        email: "k.elmansouri@gymmanager.ma"
+      },
+      navItems: [
+        { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+        { id: "members", label: "Membres", icon: "Users" },
+        { id: "subscriptions", label: "Abonnements", icon: "CreditCard" },
+        { id: "coaches", label: "Coachs", icon: "Award" },
+        { id: "sessions", label: "Séances", icon: "CalendarDays" },
+        { id: "payments", label: "Paiements", icon: "Receipt" },
+        { id: "analytics", label: "Analytique", icon: "BarChart3" },
+        { id: "settings", label: "Paramètres", icon: "Settings" }
+      ]
+    };
+
+    const DEFAULT_SETTINGS = {
+      profile: {
+        fullName: "Karim El Mansouri",
+        email: "k.elmansouri@gymmanager.ma",
+        phone: "+212 6 61 45 89 12",
+        role: "Administrateur Principal"
+      },
+      club: {
+        name: "GymManager Casablanca",
+        address: "48 Boulevard d'Anfa, Quartier Gautier, Casablanca",
+        phone: "+212 5 22 39 48 10",
+        contactEmail: "contact@gymmanager.ma",
+        currency: "DH",
+        timezone: "Africa/Casablanca (GMT+1)",
+        openWeekdays: "06:00 - 22:30",
+        openWeekend: "08:00 - 20:00"
+      },
+      plans: [
+        { id: "Basic", label: "Basic", duration: "1 mois", price: 200, badgeCls: "bg-surface-secondary text-on-surface-muted border-outline-strong" },
+        { id: "Standard", label: "Standard", duration: "3 mois", price: 500, badgeCls: "bg-info-container text-on-info-container border-info/30" },
+        { id: "Premium", label: "Premium", duration: "6 mois", price: 900, badgeCls: "bg-primary-container text-on-primary-container border-primary/35" },
+        { id: "VIP", label: "VIP", duration: "12 mois", price: 1600, badgeCls: "bg-warning-container text-on-warning-container border-warning/35" }
+      ],
+      expiryReminderDays: 7,
+      notifications: {
+        expiryAlerts: true,
+        paymentReceipts: true,
+        sessionReminders: true,
+        weeklyReport: false
+      },
+      security: {
+        twoFactorEnabled: true,
+        sessionTimeoutMinutes: 60
+      }
+    };
+
+    const RECENT_SECURITY_LOGS = [
+      { id: "LOG-104", action: "Connexion Administrateur réussie", device: "Chrome · macOS", date: "28 déc. 2026 à 08:15", ip: "197.145.22.14" },
+      { id: "LOG-103", action: "Exportation rapport CSV (Analytique)", device: "Chrome · macOS", date: "27 déc. 2026 à 18:42", ip: "197.145.22.14" },
+      { id: "LOG-102", action: "Validation paiement TRX-2026-0916", device: "Chrome · macOS", date: "27 déc. 2026 à 14:10", ip: "197.145.22.14" }
+    ];
+
+    function safeLoadSettings() {
+      try {
+        const raw = window.localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.profile && parsed.club) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_SETTINGS;
+    }
+
+    function safeSaveSettings(data) {
+      try {
+        window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. REUSABLE LUCIDE ICON WRAPPER
+    // =========================================================================
+    function Icon({ name, className = "w-4 h-4", strokeWidth = 1.9 }) {
+      const ref = useRef(null);
+
+      useEffect(() => {
+        if (!ref.current || !window.lucide || !window.lucide.icons) return;
+        const iconDef = window.lucide.icons[name];
+        if (!iconDef) return;
+        const svgEl = window.lucide.createElement(iconDef);
+        svgEl.setAttribute("class", className);
+        svgEl.setAttribute("stroke-width", String(strokeWidth));
+        svgEl.setAttribute("aria-hidden", "true");
+        ref.current.innerHTML = "";
+        ref.current.appendChild(svgEl);
+      }, [name, className, strokeWidth]);
+
+      return <span ref={ref} className="inline-flex items-center justify-center shrink-0" aria-hidden="true" />;
+    }
+
+    // =========================================================================
+    // 3. SHARED SHELL: SIDEBAR & TOPBAR
+    // =========================================================================
+    function Sidebar({ activeNav, onSelectNav, mobileOpen, onCloseMobile }) {
+      return (
+        <>
+          {mobileOpen && (
+            <div
+              className="fixed inset-0 z-40 bg-surface/80 lg:hidden"
+              onClick={onCloseMobile}
+              aria-hidden="true"
+            />
+          )}
+
+          <aside
+            aria-label="Navigation principale"
+            className={`fixed inset-y-0 left-0 z-50 w-sidebar-width min-h-screen bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-drawer-enter ease-drawer-enter lg:translate-x-0 ${
+              mobileOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
+          >
+            <div>
+              <div className="h-topbar-height px-gutter-lg flex items-center justify-between border-b border-outline">
+                <a href="index.html" className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+                  <div className="w-9 h-9 rounded-md bg-primary-deep flex items-center justify-center text-on-primary-deep">
+                    <Icon name="Dumbbell" className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="font-headline text-title-lg text-on-surface block leading-none">GymManager</span>
+                    <span className="font-label text-label-sm text-on-surface-muted">Admin SaaS</span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  className="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                  aria-label="Fermer le menu"
+                >
+                  <Icon name="X" className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="p-gutter-md space-y-1">
+                {SHARED_SHELL.navItems.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        window.location.href = ({ dashboard: "index.html", members: "membres.html", subscriptions: "abonnements.html", coaches: "coachs.html", sessions: "seances.html", payments: "paiements.html", analytics: "analytique.html", settings: "parametres.html" })[item.id] || "index.html";
+                        onCloseMobile();
+                      }}
+                      className={`w-full flex items-center gap-gutter-sm px-3 py-2.5 rounded-md font-label text-label-lg transition-colors text-left ${
+                        isActive
+                          ? "bg-primary-deep text-on-primary-deep font-semibold"
+                          : "text-on-surface-muted hover:text-on-surface hover:bg-surface-hover"
+                      }`}
+                    >
+                      <Icon name={item.icon} className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-gutter-md border-t border-outline space-y-gutter-sm">
+              <div className="flex items-center gap-gutter-sm px-2 py-2 rounded-md bg-surface-card border border-outline">
+                <div className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md font-semibold">
+                  {SHARED_SHELL.admin.initials}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-label text-label-md text-on-surface truncate">{SHARED_SHELL.admin.name}</p>
+                  <p className="font-body text-body-sm text-on-surface-muted truncate">{SHARED_SHELL.admin.role}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => { window.location.href = "connexion.html"; }}
+                className="w-full flex items-center gap-gutter-sm px-3 py-2 rounded-md text-on-surface-muted hover:text-on-danger-container hover:bg-danger-container/50 font-label text-label-md transition-colors"
+              >
+                <Icon name="LogOut" className="w-4 h-4" />
+                <span>Déconnexion</span>
+              </button>
+            </div>
+          </aside>
+        </>
+      );
+    }
+
+    function Topbar({ onOpenMobile }) {
+      return (
+        <header className="sticky top-0 z-30 h-topbar-height bg-surface-sidebar/95 backdrop-blur border-b border-outline px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-md min-w-0">
+            <button
+              type="button"
+              onClick={onOpenMobile}
+              className="lg:hidden p-2 rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-hover"
+              aria-label="Ouvrir le menu"
+            >
+              <Icon name="Menu" className="w-5 h-5" />
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-label-sm font-label text-on-surface-muted">
+                <span>Home</span>
+                <span>/</span>
+                <span className="text-on-surface">Paramètres</span>
+              </div>
+              <h1 className="font-headline text-title-lg text-on-surface truncate">Paramètres</h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-gutter-sm">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-card border border-outline text-label-md text-on-surface-muted">
+              <Icon name="Calendar" className="w-4 h-4 text-on-surface-muted" />
+              <span className="tabular-nums">Lundi 28 déc. 2026</span>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="relative p-2 rounded-md bg-surface-card border border-outline text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors"
+            >
+              <Icon name="Bell" className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
+            </button>
+
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-outline">
+              <div className="w-8 h-8 rounded-full bg-primary-deep text-on-primary-deep flex items-center justify-center font-label text-label-sm font-semibold">
+                {SHARED_SHELL.admin.initials}
+              </div>
+              <div className="hidden xl:block">
+                <p className="font-label text-label-md text-on-surface leading-tight">{SHARED_SHELL.admin.name}</p>
+                <p className="font-label text-label-sm text-on-surface-muted leading-tight">Admin</p>
+              </div>
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // =========================================================================
+    // 4. REUSABLE TOGGLE SWITCH
+    // =========================================================================
+    function ToggleSwitch({ checked, onChange, label }) {
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-label={label}
+          onClick={() => onChange(!checked)}
+          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            checked ? "bg-primary-deep" : "bg-surface-hover"
+          }`}
+        >
+          <span
+            className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-on-surface shadow transition-transform ${
+              checked ? "translate-x-5" : "translate-x-0"
+            }`}
+          />
+        </button>
+      );
+    }
+
+    // =========================================================================
+    // 5. CUSTOM DESIGNED CURSOR
+    // =========================================================================
+    function CustomCursor() {
+      const dotRef = useRef(null);
+      const ringRef = useRef(null);
+
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+        document.body.classList.add("gm-custom-cursor-active");
+        let mouseX = -100;
+        let mouseY = -100;
+        let ringX = -100;
+        let ringY = -100;
+        let visible = false;
+        let hovering = false;
+        let pressed = false;
+        let rafId = null;
+
+        const onMouseMove = (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          if (!visible) {
+            visible = true;
+            ringX = mouseX;
+            ringY = mouseY;
+            if (dotRef.current) dotRef.current.style.opacity = "1";
+            if (ringRef.current) ringRef.current.style.opacity = "1";
+          }
+          const target = e.target && e.target.closest
+            ? e.target.closest("a, button, input, select, textarea, label, [role='button'], [role='switch']")
+            : null;
+          hovering = Boolean(target);
+        };
+
+        const onMouseLeave = () => {
+          visible = false;
+          if (dotRef.current) dotRef.current.style.opacity = "0";
+          if (ringRef.current) ringRef.current.style.opacity = "0";
+        };
+
+        const onMouseDown = () => { pressed = true; };
+        const onMouseUp = () => { pressed = false; };
+
+        const renderLoop = () => {
+          ringX += (mouseX - ringX) * 0.14;
+          ringY += (mouseY - ringY) * 0.14;
+
+          if (dotRef.current) {
+            const dotScale = pressed ? 0.72 : hovering ? 0.85 : 1;
+            dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) rotate(45deg) scale(${dotScale})`;
+          }
+          if (ringRef.current) {
+            const ringScale = pressed ? 0.82 : hovering ? 1.38 : 1;
+            const ringRot = hovering ? 45 : 0;
+            ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${ringRot}deg) scale(${ringScale})`;
+            ringRef.current.style.backgroundColor = hovering ? "rgba(139, 92, 246, 0.15)" : "rgba(139, 92, 246, 0.04)";
+            ringRef.current.style.borderColor = hovering ? "rgba(233, 221, 255, 0.9)" : "rgba(139, 92, 246, 0.7)";
+            ringRef.current.style.boxShadow = hovering ? "0 0 18px rgba(139, 92, 246, 0.45)" : "0 0 10px rgba(139, 92, 246, 0.2)";
+          }
+          rafId = requestAnimationFrame(renderLoop);
+        };
+
+        window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.addEventListener("mouseleave", onMouseLeave);
+        window.addEventListener("mousedown", onMouseDown);
+        window.addEventListener("mouseup", onMouseUp);
+        rafId = requestAnimationFrame(renderLoop);
+
+        return () => {
+          document.body.classList.remove("gm-custom-cursor-active");
+          window.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseleave", onMouseLeave);
+          window.removeEventListener("mousedown", onMouseDown);
+          window.removeEventListener("mouseup", onMouseUp);
+          if (rafId) cancelAnimationFrame(rafId);
+        };
+      }, []);
+
+      return (
+        <>
+          <div
+            ref={ringRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "38px",
+              height: "38px",
+              borderRadius: "9999px",
+              border: "1.5px solid rgba(139, 92, 246, 0.7)",
+              pointerEvents: "none",
+              zIndex: 9999,
+              opacity: 0,
+              transition: "opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease",
+              willChange: "transform"
+            }}
+          >
+            <span style={{ position: "absolute", top: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", bottom: "-4px", left: "50%", width: "2px", height: "6px", background: "#E9DDFF", transform: "translateX(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", left: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+            <span style={{ position: "absolute", right: "-4px", top: "50%", width: "6px", height: "2px", background: "#E9DDFF", transform: "translateY(-50%)", borderRadius: "2px" }} />
+          </div>
+          <div
+            ref={dotRef}
+            aria-hidden="true"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "10px",
+              height: "10px",
+              borderRadius: "2px",
+              backgroundColor: "#F8FAFC",
+              border: "1.5px solid #8B5CF6",
+              boxShadow: "0 0 10px rgba(139, 92, 246, 0.85)",
+              pointerEvents: "none",
+              zIndex: 10000,
+              opacity: 0,
+              transition: "opacity 0.2s ease",
+              willChange: "transform"
+            }}
+          />
+        </>
+      );
+    }
+
+    // =========================================================================
+    // 6. MAIN SETTINGS APPLICATION
+    // =========================================================================
+    function SettingsApp() {
+      const [activeNav, setActiveNav] = useState("settings");
+      const [mobileOpen, setMobileOpen] = useState(false);
+      const [activeTab, setActiveTab] = useState("profile");
+      const [settings, setSettings] = useState(() => safeLoadSettings());
+      const [passwords, setPasswords] = useState({ current: "", next: "", confirm: "" });
+      const [showPwd, setShowPwd] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (msg) => {
+        setToast(msg);
+        window.clearTimeout(window.__gmSettingsToast);
+        window.__gmSettingsToast = window.setTimeout(() => setToast(null), 3200);
+      };
+
+      const saveAll = (nextSettings, msg = "Paramètres enregistrés avec succès.") => {
+        setSettings(nextSettings);
+        safeSaveSettings(nextSettings);
+        showToast(msg);
+      };
+
+      const handleProfileSubmit = (e) => {
+        e.preventDefault();
+        saveAll(settings, "Profil administrateur mis à jour.");
+      };
+
+      const handlePasswordSubmit = (e) => {
+        e.preventDefault();
+        if (!passwords.current || passwords.next.length < 6 || passwords.next !== passwords.confirm) {
+          showToast("Vérifiez les mots de passe (min. 6 caractères et confirmation identique).");
+          return;
+        }
+        setPasswords({ current: "", next: "", confirm: "" });
+        showToast("Mot de passe modifié avec succès.");
+      };
+
+      const handleClubSubmit = (e) => {
+        e.preventDefault();
+        saveAll(settings, "Informations du club enregistrées.");
+      };
+
+      const handlePlanPriceChange = (planId, value) => {
+        const num = Math.max(0, Number(value || 0));
+        setSettings((prev) => ({
+          ...prev,
+          plans: prev.plans.map((p) => (p.id === planId ? { ...p, price: num } : p))
+        }));
+      };
+
+      const handleSavePlans = (e) => {
+        e.preventDefault();
+        saveAll(settings, "Tarifs des abonnements mis à jour.");
+      };
+
+      const handleToggleNotification = (key, val) => {
+        const next = {
+          ...settings,
+          notifications: { ...settings.notifications, [key]: val }
+        };
+        saveAll(next, "Préférences de notification mises à jour.");
+      };
+
+      const handleResetDefaults = () => {
+        saveAll(DEFAULT_SETTINGS, "Paramètres par défaut restaurés.");
+      };
+
+      const tabs = [
+        { id: "profile", label: "Profil Admin", icon: "UserCheck" },
+        { id: "club", label: "Salle & Horaires", icon: "Building2" },
+        { id: "plans", label: "Tarifs Abonnements", icon: "CreditCard" },
+        { id: "notifications", label: "Notifications", icon: "BellRing" },
+        { id: "security", label: "Sécurité", icon: "ShieldCheck" }
+      ];
+
+      return (
+        <div className="min-h-screen bg-surface text-on-surface flex">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={setActiveNav}
+            mobileOpen={mobileOpen}
+            onCloseMobile={() => setMobileOpen(false)}
+          />
+
+          <div className="flex-1 lg:pl-sidebar-width min-w-0 flex flex-col min-h-screen">
+            <Topbar onOpenMobile={() => setMobileOpen(true)} />
+
+            <main className="flex-1 p-gutter-md lg:p-gutter-xl space-y-gutter-lg max-w-[1280px] w-full mx-auto">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md gm-reveal">
+                <div>
+                  <h2 className="font-headline text-headline-md text-on-surface">Paramètres du système</h2>
+                  <p className="font-body text-body-md text-on-surface-muted">
+                    Configurez votre profil, les informations de la salle, les tarifs et la sécurité.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetDefaults}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface-card border border-outline hover:bg-surface-hover text-label-md text-on-surface-muted hover:text-on-surface transition-colors self-start sm:self-auto"
+                >
+                  <Icon name="RotateCcw" className="w-4 h-4" />
+                  <span>Restaurer par défaut</span>
+                </button>
+              </div>
+
+              {/* Section Tabs */}
+              <nav aria-label="Catégories de paramètres" className="flex flex-wrap gap-2 gm-reveal gm-delay-1">
+                {tabs.map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-md font-label text-label-md border transition-colors ${
+                        active
+                          ? "bg-primary-deep text-on-primary-deep border-primary font-semibold"
+                          : "bg-surface-card text-on-surface-muted border-outline hover:text-on-surface hover:bg-surface-hover"
+                      }`}
+                    >
+                      <Icon name={tab.icon} className="w-4 h-4" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* TAB 1: PROFIL ADMIN */}
+              {activeTab === "profile" && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg gm-reveal gm-delay-2">
+                  <form onSubmit={handleProfileSubmit} className="lg:col-span-7 rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md">
+                    <div className="flex items-center gap-gutter-md pb-gutter-md border-b border-outline">
+                      <div className="w-14 h-14 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-headline text-headline-sm">
+                        {SHARED_SHELL.admin.initials}
+                      </div>
+                      <div>
+                        <h3 className="font-headline text-title-lg text-on-surface">{settings.profile.fullName}</h3>
+                        <p className="font-body text-body-sm text-on-surface-muted">{settings.profile.role}</p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                      <div>
+                        <label className="block font-label text-label-md text-on-surface mb-1.5">Nom complet</label>
+                        <input
+                          type="text"
+                          value={settings.profile.fullName}
+                          onChange={(e) => setSettings({ ...settings, profile: { ...settings.profile, fullName: e.target.value } })}
+                          className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-label text-label-md text-on-surface mb-1.5">Téléphone</label>
+                        <input
+                          type="text"
+                          value={settings.profile.phone}
+                          onChange={(e) => setSettings({ ...settings, profile: { ...settings.profile, phone: e.target.value } })}
+                          className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block font-label text-label-md text-on-surface mb-1.5">Adresse email</label>
+                        <input
+                          type="email"
+                          value={settings.profile.email}
+                          onChange={(e) => setSettings({ ...settings, profile: { ...settings.profile, email: e.target.value } })}
+                          className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-gutter-sm border-t border-outline flex justify-end">
+                      <button type="submit" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold">
+                        <Icon name="Save" className="w-4 h-4" />
+                        <span>Enregistrer le profil</span>
+                      </button>
+                    </div>
+                  </form>
+
+                  <form onSubmit={handlePasswordSubmit} className="lg:col-span-5 rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-headline text-title-lg text-on-surface">Mot de passe</h3>
+                      <button
+                        type="button"
+                        onClick={() => setShowPwd(!showPwd)}
+                        className="text-label-sm font-label text-on-primary-container hover:underline"
+                      >
+                        {showPwd ? "Masquer" : "Afficher"}
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Mot de passe actuel</label>
+                      <input
+                        type={showPwd ? "text" : "password"}
+                        value={passwords.current}
+                        onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+                        placeholder="••••••••"
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Nouveau mot de passe</label>
+                      <input
+                        type={showPwd ? "text" : "password"}
+                        value={passwords.next}
+                        onChange={(e) => setPasswords({ ...passwords, next: e.target.value })}
+                        placeholder="Min. 6 caractères"
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Confirmer le mot de passe</label>
+                      <input
+                        type={showPwd ? "text" : "password"}
+                        value={passwords.confirm}
+                        onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+                        placeholder="••••••••"
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+
+                    <div className="pt-gutter-sm border-t border-outline flex justify-end">
+                      <button type="submit" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-surface-secondary border border-outline hover:bg-surface-hover text-on-surface font-label text-label-md font-semibold">
+                        <Icon name="KeyRound" className="w-4 h-4" />
+                        <span>Mettre à jour</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              )}
+
+              {/* TAB 2: SALLE & HORAIRES */}
+              {activeTab === "club" && (
+                <form onSubmit={handleClubSubmit} className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-2">
+                  <div>
+                    <h3 className="font-headline text-title-lg text-on-surface">Identité de la salle & Horaires</h3>
+                    <p className="font-body text-body-sm text-on-surface-muted">Ces informations apparaissent sur les factures et les exports.</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Nom de la salle</label>
+                      <input
+                        type="text"
+                        value={settings.club.name}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, name: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Email de contact</label>
+                      <input
+                        type="email"
+                        value={settings.club.contactEmail}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, contactEmail: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Adresse complète</label>
+                      <input
+                        type="text"
+                        value={settings.club.address}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, address: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Téléphone accueil</label>
+                      <input
+                        type="text"
+                        value={settings.club.phone}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, phone: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Devise & Fuseau horaire</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={settings.club.currency}
+                          onChange={(e) => setSettings({ ...settings, club: { ...settings.club, currency: e.target.value } })}
+                          className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                        />
+                        <input
+                          type="text"
+                          value={settings.club.timezone}
+                          onChange={(e) => setSettings({ ...settings, club: { ...settings.club, timezone: e.target.value } })}
+                          className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Horaires Semaine (Lun - Ven)</label>
+                      <input
+                        type="text"
+                        value={settings.club.openWeekdays}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, openWeekdays: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-label text-label-md text-on-surface mb-1.5">Horaires Week-end (Sam - Dim)</label>
+                      <input
+                        type="text"
+                        value={settings.club.openWeekend}
+                        onChange={(e) => setSettings({ ...settings, club: { ...settings.club, openWeekend: e.target.value } })}
+                        className="w-full px-3 py-2 rounded bg-surface-secondary border border-outline text-body-md text-on-surface tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-gutter-sm border-t border-outline flex justify-end">
+                    <button type="submit" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold">
+                      <Icon name="Save" className="w-4 h-4" />
+                      <span>Enregistrer les informations</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* TAB 3: TARIFS ABONNEMENTS */}
+              {activeTab === "plans" && (
+                <form onSubmit={handleSavePlans} className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="font-headline text-title-lg text-on-surface">Tarifs des formules (DH)</h3>
+                      <p className="font-body text-body-sm text-on-surface-muted">Modifiez les montants par défaut utilisés lors de la création d'abonnements et paiements.</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+                    {settings.plans.map((plan) => (
+                      <div key={plan.id} className="rounded-md bg-surface-secondary border border-outline p-gutter-md space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded border font-label text-label-sm font-medium ${plan.badgeCls}`}>
+                            {plan.label}
+                          </span>
+                          <span className="font-label text-label-sm text-on-surface-muted">{plan.duration}</span>
+                        </div>
+                        <div>
+                          <label className="block font-label text-label-sm text-on-surface-muted mb-1">Prix (DH)</label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={plan.price}
+                            onChange={(e) => handlePlanPriceChange(plan.id, e.target.value)}
+                            className="w-full px-3 py-2 rounded bg-surface-card border border-outline text-body-md font-mono text-on-surface tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-gutter-sm border-t border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                    <div className="flex items-center gap-3">
+                      <label className="font-label text-label-md text-on-surface">Alerte d'expiration (jours avant)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="30"
+                        value={settings.expiryReminderDays}
+                        onChange={(e) => setSettings({ ...settings, expiryReminderDays: Number(e.target.value || 7) })}
+                        className="w-20 px-3 py-1.5 rounded bg-surface-secondary border border-outline text-body-md font-mono text-on-surface tabular-nums"
+                      />
+                    </div>
+                    <button type="submit" className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary-deep hover:bg-primary text-on-primary-deep font-label text-label-md font-semibold">
+                      <Icon name="Save" className="w-4 h-4" />
+                      <span>Enregistrer les tarifs</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* TAB 4: NOTIFICATIONS */}
+              {activeTab === "notifications" && (
+                <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg space-y-gutter-md gm-reveal gm-delay-2">
+                  <div>
+                    <h3 className="font-headline text-title-lg text-on-surface">Préférences de notifications</h3>
+                    <p className="font-body text-body-sm text-on-surface-muted">Choisissez les alertes automatiques affichées dans votre espace Admin.</p>
+                  </div>
+
+                  <div className="divide-y divide-outline">
+                    {[
+                      {
+                        key: "expiryAlerts",
+                        title: "Alertes d'expiration d'abonnement",
+                        desc: "Notifier lorsqu'un abonnement arrive à échéance dans les 7 prochains jours."
+                      },
+                      {
+                        key: "paymentReceipts",
+                        title: "Confirmations de paiement",
+                        desc: "Afficher une alerte à chaque nouveau paiement ou virement validé."
+                      },
+                      {
+                        key: "sessionReminders",
+                        title: "Rappels de séances et capacité",
+                        desc: "Prévenir lorsqu'une séance atteint 90% de sa capacité maximale."
+                      },
+                      {
+                        key: "weeklyReport",
+                        title: "Synthèse analytique hebdomadaire",
+                        desc: "Générer automatiquement un récapitulatif chaque lundi matin."
+                      }
+                    ].map((item) => (
+                      <div key={item.key} className="py-4 flex items-center justify-between gap-gutter-md">
+                        <div>
+                          <p className="font-label text-label-md text-on-surface font-semibold">{item.title}</p>
+                          <p className="font-body text-body-sm text-on-surface-muted">{item.desc}</p>
+                        </div>
+                        <ToggleSwitch
+                          label={item.title}
+                          checked={Boolean(settings.notifications[item.key])}
+                          onChange={(val) => handleToggleNotification(item.key, val)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* TAB 5: SÉCURITÉ */}
+              {activeTab === "security" && (
+                <div className="space-y-gutter-lg gm-reveal gm-delay-2">
+                  <section className="rounded-lg bg-surface-card border border-outline p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                    <div>
+                      <h3 className="font-headline text-title-lg text-on-surface">Authentification à deux facteurs (2FA)</h3>
+                      <p className="font-body text-body-sm text-on-surface-muted">
+                        Ajoute une vérification supplémentaire lors de la connexion au tableau de bord Admin.
+                      </p>
+                    </div>
+                    <ToggleSwitch
+                      label="Activer la 2FA"
+                      checked={settings.security.twoFactorEnabled}
+                      onChange={(val) => saveAll({ ...settings, security: { ...settings.security, twoFactorEnabled: val } }, val ? "2FA activée." : "2FA désactivée.")}
+                    />
+                  </section>
+
+                  <section className="rounded-lg bg-surface-card border border-outline overflow-hidden">
+                    <div className="px-gutter-lg py-gutter-md border-b border-outline">
+                      <h3 className="font-headline text-title-lg text-on-surface">Journal d'activité récent</h3>
+                    </div>
+                    <div className="divide-y divide-outline">
+                      {RECENT_SECURITY_LOGS.map((log) => (
+                        <div key={log.id} className="px-gutter-lg py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <p className="font-label text-label-md text-on-surface font-semibold">{log.action}</p>
+                            <p className="font-body text-body-sm text-on-surface-muted">{log.device} · IP {log.ip}</p>
+                          </div>
+                          <span className="font-mono text-label-sm text-on-surface-muted tabular-nums">{log.date}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
+            </main>
+          </div>
+
+          {toast && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="fixed bottom-6 right-6 z-50 flex items-center gap-gutter-sm px-gutter-md py-3 rounded-md bg-success-container text-on-success-container border border-success/40 shadow-lg"
+            >
+              <Icon name="CheckCircle2" className="w-4 h-4" />
+              <span className="font-label text-label-md">{toast}</span>
+            </div>
+          )}
+
+          <CustomCursor />
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<SettingsApp />);
+  </script>
+
+
+</body></html>
